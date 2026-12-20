@@ -1,6 +1,6 @@
 # Using WaveX on the UV-32
 
-For WaveX 9.0 on the Baofeng UV-32. What each key does, how to switch between channels, the VFO, sides A and B and the FM radio, every app and setting, and what to do when something does not work. Every screen here is the real firmware. You can try the keys in the [emulator](https://wavexradio.com/try) first. This guide is also on the website: [wavexradio.com/guide](https://wavexradio.com/guide).
+For WaveX 9.2 on the Baofeng UV-32. What each key does, how to switch between channels, the VFO, sides A and B and the FM radio, every app and setting, and what to do when something does not work. Every screen here is the real firmware. You can try the keys in the [emulator](https://wavexradio.com/try) first. This guide is also on the website: [wavexradio.com/guide](https://wavexradio.com/guide).
 
 **Contents:** [The keys](#keys) · [The home screen](#home) · [How do I ...](#howto) · [Channels, zones and the VFO](#channels) · [Scanning](#scan) · [Sides A and B, dual watch](#ab) · [Talking](#talk) · [FM broadcast radio](#fm) · [The apps](#apps) · [Settings](#settings) · [The PC pages](#pc) · [Troubleshooting](#trouble)
 
@@ -17,8 +17,8 @@ The numbers on the photo match the table. "Press" is a short press on the home s
 | Key | Press | Hold |
 |---|---|---||
 | 1 <kbd>PTT</kbd> | Talk while you hold it (only where the radio may transmit, see [Talking](#talk)). | - |
-| 2 Upper side key | Channels and the VFO, one or the other. From the FM radio: back to where you were. | The channel menu: find, save, rename, zone, delete. |
-| 3 Lower side key | The FM broadcast radio on or off. | - |
+| 2 Upper side key | Channels and the VFO, one or the other. From the FM radio: back to where you were. | The channel menu: find, edit, copy, zones, delete. |
+| 3 Lower side key | The FM broadcast radio on or off. | Monitor on or off (MON: the speaker opens past any tone or code). |
 | 4 <kbd>OK</kbd> | The apps. | - |
 | 5 <kbd>Back</kbd> | On the VFO: the next tuning step. While typing: deletes. While scanning: leaves this channel out of the scan. | Reverse on or off (listen on the repeater's input). |
 | 6 <kbd>Up</kbd>  7 <kbd>Down</kbd> | The next or previous channel, or one step on the VFO. FM radio: 0.1 MHz. While scanning: on to the next one. | Keeps going. |
@@ -27,10 +27,10 @@ The numbers on the photo match the table. "Press" is a short press on the home s
 | 10 <kbd>0</kbd>-<kbd>9</kbd> | Type a frequency (VFO) or a channel number (channels). | - |
 | 11 <kbd>&&#35;42;</kbd> | Swap sides A and B. | Lock or unlock the keys. |
 | 12 <kbd>&#35;</kbd> | Scan on or off. FM radio: scan for stations. | The repeater offset screen. |
-| 13 Top knob | Turn: the next or previous channel (Settings \> Top knob can make it change zones). In lists it moves like Up and Down. | - |
+| 13 Top knob | Turn: the next or previous channel (Settings \> Keys & knob \> Knob can make it change zones). In lists it moves like Up and Down. | - |
 | 14 Volume knob | Turns the radio on and off, and sets the volume. | - |
 
-The holds of <kbd>&#35;</kbd>, <kbd>Back</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> work on the home screen when you are not typing and not in the FM radio. While you hold <kbd>PTT</kbd>, the keys <kbd>0</kbd>-<kbd>9</kbd>, <kbd>&&#35;42;</kbd> and <kbd>&#35;</kbd> send DTMF tones. [Studio](https://wavexradio.com/studio) on the website can give the two side keys other jobs.
+The holds of <kbd>&#35;</kbd>, <kbd>Back</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> work on the home screen when you are not typing and not in the FM radio. While you hold <kbd>PTT</kbd>, the keys <kbd>0</kbd>-<kbd>9</kbd>, <kbd>&&#35;42;</kbd> and <kbd>&#35;</kbd> send DTMF tones. [Studio](https://wavexradio.com/studio) on the website, or Settings \> Keys & knob \> Keys on the radio, can give the two side keys other jobs.
 
 <a id="home"></a>
 
@@ -48,7 +48,7 @@ The holds of <kbd>&#35;</kbd>, <kbd>Back</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> 
 6. **Dot**: green while a signal is heard, red while you transmit.
 7. **Frequency** in MHz.
 8. **CH 002**, **VFO** or **FM RADIO** (blue).
-9. **SQ 2**: the squelch level, 0 to 9, or **MON** while the squelch is held open (orange).
+9. **SQ 2**: the squelch level, 0 to 9, or **MON** while the squelch is held open (orange). On a channel that waits for a tone or code, squelch 0 says **Sq 0 needs tone**: the tone is still needed; hold the lower side key for Monitor.
 10. **A** or **B**: the side in use. In its place: **LOCK** (red) when the keys are locked, **SCAN** while scanning, **REV** in reverse, **DUAL** with dual watch on.
 11. **S-meter**: S1 to S9, then S9+10 to S9+40.
 12. **S reading**: S0 to S9, then S9+10 and up.
@@ -64,13 +64,15 @@ The holds of <kbd>&#35;</kbd>, <kbd>Back</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> 
 |---|---||
 | Switch between channels and the VFO | Press the upper side key. |
 | Go to the next channel | <kbd>Up</kbd> or <kbd>Down</kbd>, or turn the top knob. |
-| Show another zone | Hold the upper side key, pick **Show zone**, then <kbd>OK</kbd>, <kbd>P1</kbd> or <kbd>P2</kbd> changes it. Or set Settings \> Top knob = Zones and turn the knob. |
+| Show another zone | Hold the upper side key, pick **Show zone**, then <kbd>OK</kbd>, <kbd>P1</kbd> or <kbd>P2</kbd> changes it. Or set Settings \> Keys & knob \> Knob = Zones and turn the knob. |
+| Edit a channel | Hold the upper side key on it, **Edit channel**, change the rows, <kbd>Back</kbd> saves. |
+| Make a zone | <kbd>OK</kbd>, **ZONES**, <kbd>&#35;</kbd>, type a name, <kbd>OK</kbd>; then <kbd>OK</kbd> on it, **+ Add channels**. |
 | Swap sides A and B | Press <kbd>&&#35;42;</kbd>. |
 | Type a frequency | On the VFO, type six digits: <kbd>1</kbd><kbd>4</kbd><kbd>6</kbd><kbd>5</kbd><kbd>2</kbd><kbd>0</kbd> is 146.520 MHz. |
 | Type a channel number | On channels, type three digits: <kbd>0</kbd><kbd>0</kbd><kbd>2</kbd> is channel 2. |
 | Scan | <kbd>&#35;</kbd> starts and stops. While scanning, <kbd>Back</kbd> leaves a channel out. |
 | Change the squelch | <kbd>P1</kbd> lower, <kbd>P2</kbd> higher. |
-| Monitor (open the squelch) | Settings \> Monitor = On, or squelch 0. |
+| Monitor (open the squelch) | Hold the lower side key (MON); again to stop. Or Settings \> Monitor = On. |
 | Lock the keys | Hold <kbd>&&#35;42;</kbd>. Hold it again to unlock. |
 | Change transmit power | Hold <kbd>P2</kbd>: Low, Mid, High. Or Settings \> TX power. |
 | Listen to FM broadcast radio | Press the lower side key. Press it again to leave. |
@@ -81,7 +83,7 @@ The holds of <kbd>&#35;</kbd>, <kbd>Back</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> 
 | Set a CTCSS tone or DCS code | On the VFO: Settings \> CTCSS or DCS. A channel keeps its own. |
 | Listen on a repeater's input | Hold <kbd>Back</kbd> (reverse). Again to stop. |
 | Change the VFO step | Press <kbd>Back</kbd> on the VFO. |
-| Save the VFO as a channel | Hold the upper side key, pick **Save as channel**, type a name, <kbd>OK</kbd>. |
+| Save the VFO as a channel | Hold the upper side key, pick **Save as channel**: the editor opens with the VFO's frequency, offset and tone; give it a name, <kbd>Back</kbd> saves. |
 
 <a id="channels"></a>
 
@@ -89,11 +91,12 @@ The holds of <kbd>&#35;</kbd>, <kbd>Back</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> 
 
 <table>
 <tr><td align="center" valign="top" width="220"><img src="guide/chmenu.png" width="200" alt="The channel menu (hold the upper side key)."><br><sub>The channel menu (hold the upper side key).</sub></td><td align="center" valign="top" width="220"><img src="guide/find.png" width="200" alt="Find: 2 then 6 finds every name with &quot;2M&quot; or &quot;CM&quot; in it."><br><sub>Find: 2 then 6 finds every name with &quot;2M&quot; or &quot;CM&quot; in it.</sub></td></tr>
+<tr><td align="center" valign="top" width="220"><img src="guide/editor.png" width="200" alt="Edit channel (new in 9.2)."><br><sub>Edit channel (new in 9.2).</sub></td><td align="center" valign="top" width="220"><img src="guide/zones.png" width="200" alt="Zones on the radio (new in 9.2)."><br><sub>Zones on the radio (new in 9.2).</sub></td></tr>
 </table>
 
 **Channels.** WaveX starts with a short built-in list (calling frequencies, GMRS, MURS, weather and a few more). Your own list of up to 990 channels goes on from the [channel editor](https://wavexradio.com/channels) or [My radio](https://wavexradio.com/radio) over the cable, from a CHIRP export or a list you make there. It stays through firmware updates.
 
-**Zones.** A channel can be in one of 15 zones. The channel menu shows one zone at a time, or all channels.
+**Zones.** A channel can be in one of 15 zones. The channel menu shows one zone at a time, or all channels; the ZONES app makes and fills them ([Zones](#zones)).
 
 **The VFO** tunes any frequency. Type it with six digits, or step with <kbd>Up</kbd> and <kbd>Down</kbd>. <kbd>Back</kbd> changes the step: 5, 6.25, 12.5, 25 or 100 kHz. Without Wide RX the VFO covers 100 to 600 MHz.
 
@@ -101,11 +104,39 @@ The holds of <kbd>&#35;</kbd>, <kbd>Back</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> 
 
 Hold the upper side key on the home screen. <kbd>Up</kbd> and <kbd>Down</kbd> pick a row, <kbd>OK</kbd> opens it, <kbd>Back</kbd> leaves.
 
-- **Find channel**: type the name on the keys, one press per letter, as on a phone keypad (<kbd>2</kbd> = A, B or C). <kbd>Up</kbd> / <kbd>Down</kbd> pick from what is found, <kbd>OK</kbd> goes there, <kbd>&#35;</kbd> deletes a key.
-- **Rename** (on a channel) or **Save as channel** (on the VFO): type the name. <kbd>2</kbd>-<kbd>9</kbd> letters (press again for the next letter), <kbd>0</kbd> a space, <kbd>1</kbd> . , - /, <kbd>&&#35;42;</kbd> switches to digits, <kbd>&#35;</kbd> deletes, <kbd>OK</kbd> saves. With no name the frequency becomes the name. The offset and tone go with it.
-- **Its zone**: the zone of this channel. <kbd>OK</kbd> or <kbd>P2</kbd> next, <kbd>P1</kbd> previous; it is kept when you leave.
-- **Delete**: <kbd>OK</kbd>, then <kbd>OK</kbd> again at "Sure? OK again".
+- **Find by name**: type part of the name on the keys, one press per letter, as on a phone keypad (<kbd>2</kbd> = A, B or C). <kbd>Up</kbd> / <kbd>Down</kbd> pick from what is found, <kbd>OK</kbd> goes there, <kbd>&#35;</kbd> deletes a key.
+- **Edit channel** (on a channel) or **Save as channel** (on the VFO): the channel editor, below.
+- **Copy as new**: a copy of this channel at the end of the list (or the first empty place), and the radio goes to it.
+- **Zones**: the zone list, as the ZONES app.
+- **Delete channel**: <kbd>OK</kbd>, then <kbd>OK</kbd> again at "Sure? OK again".
 - **Show zone**: the zone the home screen goes through, or All channels.
+
+On the VFO, Copy as new and Delete channel are grey.
+
+### Edit channel
+
+<kbd>Up</kbd> / <kbd>Down</kbd> pick a row; <kbd>OK</kbd>, <kbd>P1</kbd> and <kbd>P2</kbd> change it; the digit keys type; <kbd>Back</kbd> saves ("Saving..."); <kbd>&&#35;42;</kbd> on a row with no other job for it leaves without saving.
+
+- **Name**: <kbd>OK</kbd>, then <kbd>2</kbd>-<kbd>9</kbd> letters (press again for the next letter), <kbd>0</kbd> a space, <kbd>&#35;</kbd> deletes, <kbd>OK</kbd>. With no name the frequency becomes the name.
+- **Receive**: type the frequency, <kbd>&&#35;42;</kbd> is the point (<kbd>1</kbd><kbd>4</kbd><kbd>6</kbd><kbd>&&#35;42;</kbd><kbd>5</kbd><kbd>2</kbd> = 146.5200); <kbd>P1</kbd> / <kbd>P2</kbd> step it.
+- **Transmit**: a split frequency typed the same way; <kbd>&#35;</kbd> makes the channel receive only, <kbd>&#35;</kbd> again sends again.
+- **Offset**: <kbd>OK</kbd> goes through the band's + and - offset and Simplex; or type it in kHz, <kbd>&&#35;42;</kbd> the sign.
+- **Mode**: Auto, FM, FM narrow, AM.
+- **RX tone** and **TX tone**: Off (<kbd>&#35;</kbd>), every CTCSS tone (67.0 to 254.1) and DCS code (D023N to D754N). <kbd>P1</kbd> / <kbd>P2</kbd> step, or type (885 = 88.5, 023 = D023); on a code <kbd>&&#35;42;</kbd> switches N and I. RX tone can also be **Ch squelch**: Settings \> FM \> CTCSS \> Ch squelch decides. A channel keeps one DCS code: when both sides use a code, they follow each other (the screen says so); N and I can differ.
+- **Power**: Radio (the radio's setting), Low, Mid, High. **Scan**: in or Skip. **Zone**: No zone or one of yours.
+
+<a id="zones"></a>
+
+### Zones
+
+<kbd>OK</kbd> on the home screen, **ZONES** (or the channel menu's Zones). The list: No zone first, then your zones with how many channels each, and a box on the left (green = ticked).
+
+- <kbd>&#35;</kbd>: a new zone (up to 15): type its name, <kbd>OK</kbd>.
+- <kbd>7</kbd>: rename. <kbd>&&#35;42;</kbd> twice: delete (its channels go to No zone).
+- <kbd>0</kbd>: tick or untick. In All channels, <kbd>Up</kbd> / <kbd>Down</kbd> and scan skip the channels of unticked zones; with every zone unticked, all channels are used.
+- <kbd>OK</kbd> on a zone: its channels. **+ Add channels** (<kbd>OK</kbd> on each, <kbd>Back</kbd>); on a channel <kbd>OK</kbd> listens, <kbd>&#35;</kbd> edits, <kbd>&&#35;42;</kbd> takes it out; <kbd>P1</kbd> / <kbd>P2</kbd> the zone before or after.
+
+Zone names made here show on the website's channel editor and My radio. Each side keeps its own zone after power off.
 
 <table>
 <tr><td align="center" valign="top" width="220"><img src="guide/savevfo.png" width="200" alt="On the VFO the menu offers Save as channel."><br><sub>On the VFO the menu offers Save as channel.</sub></td><td align="center" valign="top" width="220"><img src="guide/savename.png" width="200" alt="Typing the name of the new channel."><br><sub>Typing the name of the new channel.</sub></td></tr>
@@ -202,16 +233,17 @@ With FM watch on, a call on your other side stops the music while it lasts.
 ## The apps
 
 <table>
-<tr><td align="center" valign="top" width="220"><img src="guide/apps1.png" width="200" alt="Apps, page 1."><br><sub>Apps, page 1.</sub></td><td align="center" valign="top" width="220"><img src="guide/apps3.png" width="200" alt="Apps, page 3, and the four in the row at the bottom."><br><sub>Apps, page 3, and the four in the row at the bottom.</sub></td></tr>
+<tr><td align="center" valign="top" width="220"><img src="guide/apps1.png" width="200" alt="Apps, page 1."><br><sub>Apps, page 1.</sub></td><td align="center" valign="top" width="220"><img src="guide/apps3.png" width="200" alt="Apps, page 2, and the four in the row at the bottom."><br><sub>Apps, page 2, and the four in the row at the bottom.</sub></td></tr>
 </table>
 
-<kbd>OK</kbd> on the home screen opens the apps: three pages of up to nine, and a row of four at the bottom (RADIO, TEXT, GPS, SETUP).
+<kbd>OK</kbd> on the home screen opens the apps: two pages of nine, and a row of four at the bottom (RADIO, TEXT, GPS, SETUP). 9.2 groups them as on the DM-32, with the games in one app (GAMES) and ZONES.
 
 - <kbd>1</kbd>-<kbd>9</kbd>: open that app on this page. <kbd>0</kbd>: the next page.
 - <kbd>Up</kbd> / <kbd>Down</kbd> / <kbd>P1</kbd> / <kbd>P2</kbd>: move; <kbd>OK</kbd> opens; <kbd>Back</kbd>: home.
-- Page 1: SCOPE, HUNT, SCAN, REPEAT, APRS, SAT, FM, DUAL, COMPASS.
-- Page 2: SMETER (<kbd>1</kbd>), RANGE (<kbd>6</kbd>), WAYPT (<kbd>7</kbd>), DTMF (<kbd>8</kbd>), COUNTER (<kbd>9</kbd>), and a few small games.
-- Page 3: CLOCK, TOOLS.
+- Page 1, the radio: SCOPE, SCAN, HUNT, REPEAT, ZONES, DUAL, FM, RANGE, SMETER.
+- Page 2, data and tools: APRS, SAT, DTMF, COMPASS, WAYPT, CLOCK, COUNTER, TOOLS, GAMES.
+- **ZONES**: your zones ([Zones](#zones)); <kbd>Back</kbd>: home.
+- **GAMES**: the games in a list (Pac-Man, Tetris, Snake, Flappy, as Build your radio left them); <kbd>OK</kbd> plays, <kbd>Back</kbd> from a game returns to the list. With no games picked the app is not shown.
 
 [Build your radio](https://wavexradio.com/build) can leave apps out, so your pages may hold fewer. <kbd>Back</kbd> leaves any app.
 
@@ -375,7 +407,6 @@ Both keep going when you leave. The timer rings on any screen; any key stops it.
 
 - **Heard log**: every signal that held the squelch open for a second or more. <kbd>Up</kbd> / <kbd>Down</kbd>: older or newer.
 - **Morse**: practice by ear. <kbd>OK</kbd> plays five letters and then shows them; <kbd>&#35;</kbd> plays your APRS call sign; <kbd>&&#35;42;</kbd> the speed. Nothing is transmitted.
-- **Antenna test**: the SMETER screen, to compare antennas.
 - **Registers**: the radio chip's registers, read only. <kbd>Up</kbd> / <kbd>Down</kbd>: eight at a time.
 - **Radio check**: with the cable in, it sends a hardware report to the [Radio check](https://wavexradio.com/check) page.
 - **Website link**: connects to [My radio](https://wavexradio.com/radio) over the cable.
@@ -404,7 +435,11 @@ With Settings \> Caller ID on, messages are received only while TEXT is open. Se
 <tr><td align="center" valign="top" width="220"><img src="guide/set1.png" width="200" alt="Settings, the first rows."><br><sub>Settings, the first rows.</sub></td></tr>
 </table>
 
-Open: <kbd>OK</kbd>, <kbd>Down</kbd> to the bottom row, <kbd>P2</kbd> to the gear, <kbd>OK</kbd>. <kbd>Up</kbd> / <kbd>Down</kbd> (or the knob) pick a row; <kbd>OK</kbd> or <kbd>P2</kbd> the next value, <kbd>P1</kbd> the one before; <kbd>Back</kbd> saves and goes home. Settings are kept when the radio is off.
+Open: <kbd>OK</kbd>, <kbd>Down</kbd> to the bottom row, <kbd>P2</kbd> to the gear, <kbd>OK</kbd>.
+
+Since 9.2 Settings opens on Bluetooth and the groups, as on the DM-32: **Channel** (Mode, Squelch, Sq, Step, RX mode, Offset, TX power, TX, Busy lock, Monitor, Prio, Wide RX), **FM** (CTCSS, DCS, DCS TX, Roger, 1750 Hz, Tail cut, VOX, Mic, Sound, Audio, MDC ID, Caller ID, DTMF RX, Chip), **Look & sound** (Colour, Brightness, Light, Size, Big line, Beep, Speak, Start-up), **Scan & more** (Scan, Skips, WX alert, FM watch, Saver), **GPS & time** (GPS, Zone, Units) and **Keys & knob** (Keys, Knob). <kbd>OK</kbd> opens a group, <kbd>Back</kbd> returns to the groups. Every setting keeps its value through the update.
+
+In a group, <kbd>Up</kbd> / <kbd>Down</kbd> (or the knob) pick a row; <kbd>OK</kbd> or <kbd>P2</kbd> the next value, <kbd>P1</kbd> the one before; <kbd>Back</kbd> saves and goes home. Settings are kept when the radio is off.
 
 | Row | What it does |
 |---|---||
@@ -412,8 +447,8 @@ Open: <kbd>OK</kbd>, <kbd>Down</kbd> to the bottom row, <kbd>P2</kbd> to the gea
 | Mode | Channels, VFO or FM radio. |
 | Offset | Opens the offset screen (as holding <kbd>&#35;</kbd>). |
 | Squelch | 0 (open) to 9. |
-| Step | The VFO step: 5, 6.25, 12.5, 25, 100 kHz. |
-| Modulation | Auto (AM in the air bands, FM elsewhere), Wide FM, Narrow FM (narrow transmit too), AM, USB. |
+| Step | The VFO step: 5, 6.25, 12.5, 25, 100 kHz, 8.33 kHz (air band). |
+| RX mode | Auto (AM in the air bands, FM elsewhere), FM, NFM (narrow, transmit too), AM, USB. Called Modulation up to 9.1. |
 | FM watch | On: a call on your other side stops the FM radio while it lasts. |
 | Monitor | On: the squelch stays open. |
 | Size | Normal or Large text. |
@@ -421,6 +456,7 @@ Open: <kbd>OK</kbd>, <kbd>Down</kbd> to the bottom row, <kbd>P2</kbd> to the gea
 | TX power | Low, Mid, High. |
 | GPS | App only (on while a GPS app is open) or Always. |
 | Zone | Your time zone (US zones switch daylight saving by themselves). |
+| Units | mi and mph, or km and km/h: the GPS line, the GPS app, repeaters nearby, waypoints, positions in messages. |
 | Saver | Battery saver: after ten quiet seconds the receiver naps between short looks. The start of a call can be cut. |
 | Prio | Makes the channel you are on the priority channel for scans, or Off. |
 | CTCSS, DCS | Their own pages: the VFO's receive and transmit tone or code, Ch squelch, Auto detect. |
@@ -430,9 +466,10 @@ Open: <kbd>OK</kbd>, <kbd>Down</kbd> to the bottom row, <kbd>P2</kbd> to the gea
 | Skips | How many channels are left out of scans. <kbd>OK</kbd> puts them all back. |
 | WX alert | Listens now and then for the alert tone on the strongest NOAA weather channel. |
 | Sq | The kind of squelch: Factory (as the stock radio) or Classic (signal strength only). |
-| Roger | Off, Beep, or MDC (your MDC1200 ID) when you let go of PTT. |
+| Roger | Off, Beep, MDC (your MDC1200 ID) when you let go of PTT, or Both (a beep when you press PTT and when you let go). |
 | MDC ID | Your MDC1200 ID: type it with the digit keys on this row. |
 | Caller ID | Off or MDC: show the MDC1200 IDs of stations heard. |
+| DTMF RX | Show or Off: DTMF digits heard pop up on the home screen, or not. |
 | 1750 Hz | A 1750 Hz tone at the start of each transmission. |
 | Busy lock | No transmitting while a signal is heard. |
 | Tail cut | Sends a tail when you let go so other radios close cleanly, and cuts the tails of others. |
@@ -443,14 +480,16 @@ Open: <kbd>OK</kbd>, <kbd>Down</kbd> to the bottom row, <kbd>P2</kbd> to the gea
 | Chip | Only for radios with the older 4819 radio chip: its own set-up or the one of 8.4. |
 | Mic | Microphone level 1 to 5, or Auto. |
 | Sound | Clear (as Baofeng's own firmware) or Classic. |
-| Top knob | The knob changes Channels or Zones. |
+| Knob | The top knob changes Channels or Zones (Top knob up to 9.1). |
+| Keys | Its own page: each side key's press and hold (Studio's jobs, plus ZONES and GAMES); <kbd>&#35;</kbd> the default. |
+| Big line | Freq, or Name: a channel's name large, its frequency on the line above. |
 | Beep | Off, Keys (a beep per key), Talk (a chirp before you transmit), Both. |
 | DCS TX | DCS codes sent Normal or Invert. |
 | Brightness | Its own page: 5 to 100 % with the knob, <kbd>Up</kbd> / <kbd>Down</kbd> or <kbd>P1</kbd> / <kbd>P2</kbd>. |
 | Start-up | Only after a Studio start-up picture was sent: back to the WaveX start-up screen (press twice). |
 
 <table>
-<tr><td align="center" valign="top" width="220"><img src="guide/set2.png" width="200" alt="Settings, further down."><br><sub>Settings, further down.</sub></td><td align="center" valign="top" width="220"><img src="guide/set5.png" width="200" alt="Settings: transmit rows."><br><sub>Settings: transmit rows.</sub></td><td align="center" valign="top" width="220"><img src="guide/set8.png" width="200" alt="Settings: the last rows."><br><sub>Settings: the last rows.</sub></td></tr>
+<tr><td align="center" valign="top" width="220"><img src="guide/set2.png" width="200" alt="Settings &gt; FM, one of the groups."><br><sub>Settings &gt; FM, one of the groups.</sub></td><td align="center" valign="top" width="220"><img src="guide/set5.png" width="200" alt="Settings: transmit rows."><br><sub>Settings: transmit rows.</sub></td><td align="center" valign="top" width="220"><img src="guide/set8.png" width="200" alt="Settings: the last rows."><br><sub>Settings: the last rows.</sub></td></tr>
 <tr><td align="center" valign="top" width="220"><img src="guide/bt.png" width="200" alt="Settings &gt; Bluetooth."><br><sub>Settings &gt; Bluetooth.</sub></td></tr>
 </table>
 
