@@ -1,4 +1,4 @@
-"""Write fonts.h and fontfrq.h with each glyph's blank start and end cut off (8.5b). Each font gets an offset
+"""Write fonts_trim.h and fontfrq_trim.h (then run pack_fonts.py for fonts.h, fontfrq.h) with each glyph's blank start and end cut off (8.5b). Each font gets an offset
 table (where each glyph's kept bytes start, count + 1 entries) and a lead table (how many zero bytes were cut
 from the front). text() draws the cut bytes as background, so the screen is exactly as before.
 Input: fonts_full.h, fontfrq_full.h (the tables as gen_fonts.py and the 8.x edits left them)."""
@@ -35,5 +35,5 @@ def conv(src, names, typedef):
         assert out.count(old) == 1
         out = out.replace(old, 'typedef struct { const uint8_t *bits; const uint16_t *off, *lead; uint8_t w, h, first, count; uint16_t stride; } Font;   /* 8.5b: glyphs without their blank start and end */')
     return out
-open(D + '/fonts.h', 'w').write(conv(open(D + '/fonts_full.h').read(), ['F0_BIG', 'F0_MED', 'F0_SML'], True))
-open(D + '/fontfrq.h', 'w').write(conv(open(D + '/fontfrq_full.h').read(), ['F_FRQ'], False))
+open(D + '/fonts_trim.h', 'w').write(conv(open(D + '/fonts_full.h').read(), ['F0_BIG', 'F0_MED', 'F0_SML'], True))
+open(D + '/fontfrq_trim.h', 'w').write(conv(open(D + '/fontfrq_full.h').read(), ['F_FRQ'], False))
