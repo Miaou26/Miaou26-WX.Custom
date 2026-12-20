@@ -1,5 +1,32 @@
 # Changelog
 
+## 9.2
+9.2 also carries everything from the 9.1 tests (9.1 was not released on its own).
+
+- **A channel editor on the radio.** Hold the top side button on a channel for the channel menu: **Find by name**, **Edit channel**, **Copy as new**, **Zones**, **Delete channel**, **Show zone**. On the VFO the menu has **Save as channel**.
+  - Edit channel: name, receive frequency, transmit (a split frequency, an offset, or receive only with `#`), offset, mode (Auto, FM, FM narrow, AM), RX tone and TX tone, power, scan and zone. Up / Down pick a row, OK, P1 and P2 change it, the digit keys type (`*` is the point in a frequency, the sign of an offset, or N / I on a DCS code), Back saves, `*` cancels.
+  - Every CTCSS tone and DCS code (normal or inverted) on both RX and TX, typed or stepped. A channel keeps one DCS code (the record has room for one); the screen says so when the two follow each other. RX tone can also be Ch squelch (the radio's setting decides).
+  - The saved channel is the same 28 bytes the website's channel editor writes. Saving is power-cut safe (the spare sector and a journal), also when a change spans two memory sectors.
+- **Zones on the radio.** The new **ZONES** app (or Channel menu → Zones) lists No zone and your zones with how many channels each. `#` a new zone (up to 15), `7` rename, `*` twice delete (its channels go to No zone), `0` tick or untick (an unticked zone is skipped by Up / Down and scan in All channels; with every zone unticked, all channels are used). Open a zone for its channels: + Add channels, OK listens, `#` edits, `*` takes one out, P1 / P2 the zone before / after. Zone names made on the radio show on the website. Each side keeps its own zone after power off (#113).
+- **Settings → Keys & knob → Keys:** what each side button does when pressed and when held, from Studio's list of jobs, plus ZONES and GAMES. It is the same place Studio writes. `#` goes back to the default layout.
+- **Settings → Look & sound → Big line:** Freq or **Name**. Name shows a channel's name large (11 letters fit) with its frequency on the line above; the VFO and the FM radio still show the frequency large (#136).
+- **Organized like WaveX DM-32.** The apps on two pages: the radio (SCOPE, SCAN, HUNT, REPEAT, ZONES, DUAL, FM, RANGE, SMETER), then data and tools (APRS, SAT, DTMF, COMPASS, WAYPT, CLOCK, COUNTER, TOOLS, GAMES). All the games in one **GAMES** app (the ones you ticked in Build your radio). Settings in groups: Bluetooth, Channel, FM, Look & sound, Scan & more, GPS & time, Keys & knob; every setting keeps its value through the update. Titles and key hints look the same everywhere. Settings → Modulation is now RX mode, Top knob is Keys & knob → Knob, and Antenna test in TOOLS is the SMETER app.
+- **Squelch 0 on a channel with a receive tone** now says **Sq 0 needs tone** instead of "open": such a channel waits for its tone or code at every squelch level, as on the stock radio.
+- **Monitor:** hold the lower side button on the home screen to turn Monitor on or off (it opens the speaker past any tone or code; the pill shows MON). A short press is still the FM radio, and a job you gave that button in Studio keeps working.
+- **Texts (#155):** the radio that gets a text answers within half a second, even on a noisy channel. Texts to a WaveX DM-32: a receipt that comes the other way up is read, and when none comes the radio says whether anything came back (No reply heard / Not confirmed).
+- **Side A / B and Channels / VFO (#149, #132):** switching loads the channel's own modulation and power, so an AM channel and an FM channel no longer swap modes. Each side keeps its own VFO tone, receive tone or code and modulation, and the lower card shows what the other side uses (AM, NFM, FM TONE).
+- **Dual watch (#130)** stays 1 s on a side after its signal ends (was 3 s) and catches the other side more reliably.
+- **Radios with the 4819 chip:** narrow FM is about 6 dB louder, and the air band (AM) uses the factory's AM set-up on both chips (#148).
+- **Settings → Step: 8.33 kHz** for the air band (#131).
+- **APRS:** a beacon sent during a scan no longer ends the scan (#106, thanks cniebla).
+- **DTMF app:** type a string with 0–9, `*` and `#`, OK sends it; P1 deletes one, P2 clears (#111). **Messages:** key 1 also types @ (#144). Pac-Man starts slower. Battery percent on the home screen. (#116, thanks RoscoeBones.)
+- **Transmit power on the home screen (#136):** LO, MID or HI at the end of the name line where the radio may transmit; the lower card shows the other side's.
+- **Settings → Units (#134):** mi / mph or km / km/h, for the GPS line, the GPS app, repeaters nearby, waypoints and positions in Messages.
+- **Settings → Roger → Both:** the roger beep when you press the talk button and when you let go.
+- **Settings → DTMF RX:** Show or Off. Off stops DTMF digits popping up during voice calls.
+- **Room:** the letters, the start-up picture, the app icons and the speech tables are stored packed (they look and sound the same; screens full of small text draw a few percent slower), and the build uses a few more size options. The CTCSS words for the radio chip are worked out from the tone instead of a table, so `chans.h` no longer carries one.
+- **Website (goes live with 9.2):** the channel editor keeps a channel's DCS receive polarity, Studio offers ZONES and GAMES for 9.2 radios, the Send to radio button asks before it replaces a list that differs (#154), the CSV import adds by default, the Tone column has TSQL (#143), and a Show filter picks one zone (#139).
+
 ## 9.0
 - **The two side buttons have changed places.** The top one (the first under the talk button) now switches channels and VFO, and opens the channel menu when held. The lower one turns the FM radio on and off. A button you gave another job in Studio keeps that job, and Studio has a new job, Channels / VFO, if you want the switch back on the lower button.
 - **DCS fixed, sending and receiving (#70, #44).**

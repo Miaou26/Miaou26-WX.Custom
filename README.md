@@ -9,7 +9,7 @@
 Flash it from your browser. No software to install. The factory loader is never touched.
 
 [![Build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
-![Version](https://img.shields.io/badge/firmware-9.0-2EB7FF)
+![Version](https://img.shields.io/badge/firmware-9.2-2EB7FF)
 ![Size](https://img.shields.io/badge/size-120%20of%20120%20KB-orange)
 ![MCU](https://img.shields.io/badge/MCU-Cortex--M0%20FT32F072-blue)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
@@ -48,14 +48,15 @@ The UV-32 has a big colour screen, GPS, Bluetooth, an FM broadcast chip and a ca
 | 💬 **TEXT** | Short messages radio-to-radio using the radio chip's built-in data modem, with delivery ticks, chat bubbles and a chime. |
 | 🛰 **Satellites** | [wavexradio.com/satellites](https://wavexradio.com/satellites) works out the passes for your location and sends them; the radio counts down, points you, follows Doppler, and transmits on the FM satellites' uplink with the right tone. |
 | 🔌 **My radio** | Plug in the cable and open [wavexradio.com/radio](https://wavexradio.com/radio): the radio answers by itself. Channels (up to 1000, with zones), repeaters, satellite passes, the Heard log and a backup, all without reflashing. Also over Bluetooth from a phone. |
-| 🎨 **Studio** | Your own start-up picture, every colour of the screen, your own start-up tune and roger beep, your call sign on the start-up screen, and what the side buttons do: [wavexradio.com/studio](https://wavexradio.com/studio). |
+| ✏️ **Channels and zones on the radio** | Hold the top side button on a channel: **Edit channel** (name, frequencies, offset, tones and DCS codes, power, mode, scan, zone), Copy as new, Delete, Save the VFO as a channel. The **ZONES** app makes, renames, ticks and fills up to 15 zones. |
+| 🎨 **Studio** | Your own start-up picture, every colour of the screen, your own start-up tune and roger beep, your call sign on the start-up screen, and what the side buttons do: [wavexradio.com/studio](https://wavexradio.com/studio). The side buttons can also be set on the radio (Settings → Keys & knob → Keys). |
 | 🧭 **Find my group** | One key sends your GPS position as a TEXT; the other radios show how far and which way. |
 | 📍 **GPS, APRS, waypoints** | Position, speed, compass, US time zones with daylight saving, six saved waypoints with distance and direction, and an APRS position beacon (144.390 or your region's frequency). |
 | 📈 **Spectrum scope, signal hunter, range scanner** | See activity across a band, hunt a transmitter by signal strength, sweep a band and list what was found. |
 | 🔵 **Bluetooth + PC app** | Live S-meter, frequency and status on your PC, remote keypad, channel list, send and receive texts, and **firmware updates over Bluetooth**. Runs in Chrome; nothing to install. |
 | 📟 **CTCSS, DCS and MDC1200** | Separate receive and transmit tones or DCS codes, auto detect, MDC1200 caller ID and roger, DTMF decoding, squelch tail elimination. |
 | 🔋 **Everyday extras** | VOX, busy-channel lockout, talk timer, stopwatch and countdown timer, frequency counter, battery saver, scan groups with one-key skip, key lock, three power levels, 1750 Hz burst, NOAA weather alert (experimental). |
-| 🎮 **Games** | Pac-Man, Tetris, Snake and Flappy. On a radio. |
+| 🎮 **Games** | Pac-Man, Tetris, Snake and Flappy, in one GAMES app. On a radio. |
 
 Full list: **[docs/FEATURES.md](docs/FEATURES.md)**
 
@@ -91,8 +92,8 @@ Optional on the flasher page: your build (which apps, transmit choice) and your 
 | P1 / P2 | squelch down / up |
 | **hold Back** | reverse: listen on the repeater's input |
 | OK | apps |
-| Top side button (first under the talk button) | channels ⇄ VFO · **hold** the channel menu (find, save, rename, zones) |
-| Lower side button | FM broadcast on/off |
+| Top side button (first under the talk button) | channels ⇄ VFO · **hold** the channel menu (find, edit, copy, zones, delete) |
+| Lower side button | FM broadcast on/off · **hold** Monitor on/off |
 
 ## Build from source
 
@@ -103,7 +104,7 @@ python3 gen_chans.py                 # only if you edited channels.csv
 sh build.sh                          # -> wavex-uv32.bin
 ```
 
-The build is reproducible: with clang 18 (the one in Ubuntu 24.04), `src/` builds byte-for-byte into `firmware/wavex-uv32-9.0.bin`. GitHub Actions builds every push and compares the result with that file.
+The build is reproducible: with clang 18 (the one in Ubuntu 24.04), `src/` builds byte-for-byte into `firmware/wavex-uv32-9.2.bin`. GitHub Actions builds every push and compares the result with that file.
 
 How it fits: plain C, no libraries, no hardware divide (Cortex-M0), `clang -Oz`, linked at `0x08001000` behind the factory loader. Every radio-chip register sequence was worked out by reading what the factory program writes; see **[docs/HARDWARE.md](docs/HARDWARE.md)**.
 
