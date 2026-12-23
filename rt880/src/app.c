@@ -1,5 +1,7 @@
 #include "wavex/app.h"
 
+#include <stddef.h>
+
 void wavex_app_init(wavex_app_state_t *state)
 {
     if (state == NULL) {
