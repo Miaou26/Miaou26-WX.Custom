@@ -56,6 +56,11 @@ int main(void)
 
     write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=11\ntheme=0\nselected=0\n");
     assert(!wavex_config_load(bad_path, &loaded));
+    write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness= 7\ntheme=0\nselected=0\n");
+    assert(!wavex_config_load(bad_path, &loaded));
+    write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7 \ntheme=0\nselected=0\n");
+    assert(!wavex_config_load(bad_path, &loaded));
+    assert(loaded.brightness == unchanged.brightness);
     write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7\ntheme=0\nselected=2\n");
     assert(!wavex_config_load(bad_path, &loaded));
     write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7\ntheme=0\nselected=0\nchannel=Broken|399000000|12500\n");
