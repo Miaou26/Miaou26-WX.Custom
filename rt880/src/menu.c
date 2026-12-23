@@ -5,6 +5,7 @@
 static const wavex_menu_item_t radio_items[] = {
     {"VFO", NULL, 0U, WAVEX_MENU_ACTION_OPEN_VFO},
     {"Channels", NULL, 0U, WAVEX_MENU_ACTION_OPEN_CHANNELS},
+    {"Manage memories", NULL, 0U, WAVEX_MENU_ACTION_MANAGE_CHANNELS},
     {"Scan", NULL, 0U, WAVEX_MENU_ACTION_START_SCAN}
 };
 
