@@ -426,13 +426,13 @@ static int initialize(host_app_t *app)
         return 0;
     }
 
+    wavex_diagnostics_init(&app->diagnostics);
+    wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_STARTUP, 0);
     load_config_into_app(app);
     menu_items = wavex_menu_default_items(&menu_count);
     wavex_menu_init(&app->menu, menu_items, menu_count);
     app->menu_open = 0;
     app->scan_simulated = 0;
-    wavex_diagnostics_init(&app->diagnostics);
-    wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_STARTUP, 0);
     return 1;
 }
 
