@@ -36,9 +36,13 @@ ctest --test-dir build/rt880-host --output-on-failure
 
 ## HAL contract
 
-`wavex_hal_t` carries an ABI version, structure size, capability flags, opaque context, and callbacks. Required callbacks cover start/stop, display, input, and storage. Radio tune/status callbacks are optional and must both be present when `WAVEX_HAL_CAP_RADIO_TUNE` is advertised. The host stub stores the last rendered view in RAM, returns no input events, and explicitly reports storage as unsupported. It does not connect to `main_host.c` as a physical device backend.
+`wavex_hal_t` carries an ABI version, structure size, capability flags, opaque context, and callbacks. Required callbacks cover start/stop, display, input, and storage. Radio tune/status callbacks are optional and must both be present when `WAVEX_HAL_CAP_RADIO_TUNE` is advertised. The host executable now starts and stops the host HAL, sends each radio view to its display callback, and polls the HAL input callback before falling back to console input. The stub stores the last rendered view in RAM and returns no input events. Its storage callbacks explicitly report unsupported; configuration continues to use the separate desktop file. This is a software integration test, not a physical display or keypad driver.
 
 The HAL intentionally has **no transmit, PTT, RF power, or modulation API**. Radio tuning is only an optional receive-side interface contract; the host stub does not implement it. A future target backend must be written only after the MCU, PCB revision, display controller/bus, radio IC, audio path, keypad wiring, storage, flash layout, and recovery method are confirmed.
+
+## Host HAL integration
+
+The host harness maps HAL input events to the existing controls: UP/DOWN to VFO tuning, SELECT to menu selection, and BACK to menu/back navigation. The console remains available when the stub has no event. The display callback receives the current radio view plus brightness and theme on every refresh. The host stub only captures these values in RAM; it does not draw pixels. The HAL storage callbacks are not wired to the configuration file, which remains a host-only persistence mechanism.
 
 ## Safety and integration policy
 

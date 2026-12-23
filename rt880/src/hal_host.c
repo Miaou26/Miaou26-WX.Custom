@@ -1,23 +1,63 @@
 #include "wavex/hal_host.h"
+
 #include <string.h>
-static bool host_start(void *p) { wavex_hal_host_context_t *c=p; if(!c)return false; c->started=true; return true; }
-static void host_stop(void *p) { wavex_hal_host_context_t *c=p; if(c)c->started=false; }
-static bool host_display(void *p,const wavex_radio_view_t *v,unsigned int b,bool dark)
+
+static bool host_start(void *opaque)
 {
- wavex_hal_host_context_t *c=p;
- if(!c||!c->started||!v||b<1U||b>10U)return false;
- c->last_view=*v; c->last_brightness=b; c->last_dark_theme=dark; c->has_last_view=true; return true;
+    wavex_hal_host_context_t *context = opaque;
+    if (context == 0) return false;
+    context->started = true;
+    return true;
 }
-static bool host_input(void *p,wavex_hal_input_event_t *e)
-{ if(!p||!((wavex_hal_host_context_t *)p)->started||!e)return false; e->code=WAVEX_HAL_INPUT_NONE; return true; }
-static bool host_read(void *p,const char *k,void *b,size_t n,size_t *l)
-{ (void)p;(void)k;(void)b;(void)n;(void)l;return false; }
-static bool host_write(void *p,const char *k,const void *d,size_t n)
-{ (void)p;(void)k;(void)d;(void)n;return false; }
-void wavex_hal_host_init(wavex_hal_t *h,wavex_hal_host_context_t *c)
+static void host_stop(void *opaque)
 {
- if(!h)return; memset(h,0,sizeof(*h)); if(c)memset(c,0,sizeof(*c));
- h->abi_version=WAVEX_HAL_ABI_VERSION; h->struct_size=sizeof(*h); h->context=c;
- h->start=host_start; h->stop=host_stop; h->display_present=host_display;
- h->input_read=host_input; h->storage_read=host_read; h->storage_write=host_write;
+    wavex_hal_host_context_t *context = opaque;
+    if (context != 0) context->started = false;
+}
+static bool host_display(void *opaque, const wavex_radio_view_t *view,
+                         unsigned int brightness, bool dark_theme)
+{
+    wavex_hal_host_context_t *context = opaque;
+    if (context == 0 || !context->started || view == 0 ||
+        brightness < 1U || brightness > 10U) return false;
+    context->last_view = *view;
+    context->last_brightness = brightness;
+    context->last_dark_theme = dark_theme;
+    context->has_last_view = true;
+    return true;
+}
+static bool host_input(void *opaque, wavex_hal_input_event_t *event)
+{
+    wavex_hal_host_context_t *context = opaque;
+    if (context == 0 || !context->started || event == 0) return false;
+    event->code = WAVEX_HAL_INPUT_NONE;
+    return true;
+}
+static bool host_storage_read(void *opaque, const char *key, void *buffer,
+                              size_t capacity, size_t *length)
+{
+    (void)opaque; (void)key; (void)buffer; (void)capacity; (void)length;
+    return false;
+}
+static bool host_storage_write(void *opaque, const char *key,
+                               const void *data, size_t length)
+{
+    (void)opaque; (void)key; (void)data; (void)length;
+    return false;
+}
+void wavex_hal_host_init(wavex_hal_t *hal,
+                         wavex_hal_host_context_t *context)
+{
+    if (hal == 0) return;
+    memset(hal, 0, sizeof(*hal));
+    if (context != 0) memset(context, 0, sizeof(*context));
+    hal->abi_version = WAVEX_HAL_ABI_VERSION;
+    hal->struct_size = sizeof(*hal);
+    hal->context = context;
+    hal->start = host_start;
+    hal->stop = host_stop;
+    hal->display_present = host_display;
+    hal->input_read = host_input;
+    hal->storage_read = host_storage_read;
+    hal->storage_write = host_storage_write;
 }

@@ -25,6 +25,8 @@ int main(void)
  assert(host.has_last_view&&host.last_view.frequency_hz==433500000U);
  assert(!h.storage_read(h.context,"cfg",bytes,sizeof(bytes),&len));
  wavex_hal_stop(&h); assert(!host.started);
+ assert(!h.display_present(h.context,&v,7U,false));
+ assert(!h.input_read(h.context,&e));
  memset(&h,0,sizeof(h)); h.abi_version=WAVEX_HAL_ABI_VERSION; h.struct_size=sizeof(h); h.context=&m;
  h.start=start;h.stop=stop;h.display_present=display;h.input_read=input;
  h.storage_read=read_store;h.storage_write=write_store;h.capabilities=WAVEX_HAL_CAP_RADIO_TUNE;
