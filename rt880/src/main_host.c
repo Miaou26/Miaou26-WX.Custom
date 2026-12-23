@@ -1,4 +1,5 @@
 #include "wavex/config.h"
+#include "wavex/bands.h"
 #include "wavex/diagnostics.h"
 #include "wavex/hal.h"
 #include "wavex/hal_host.h"
@@ -11,8 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define RT880_MIN_FREQUENCY_HZ 400000000U
-#define RT880_MAX_FREQUENCY_HZ 480000000U
+#define RT880_MIN_FREQUENCY_HZ WAVEX_VHF_MIN_FREQUENCY_HZ
+#define RT880_MAX_FREQUENCY_HZ WAVEX_UHF_MAX_FREQUENCY_HZ
 #define RT880_INITIAL_FREQUENCY_HZ 433500000U
 #define RT880_DEFAULT_STEP_HZ 12500U
 #define RT880_CONFIG_PATH "wavex_rt880.cfg"
@@ -180,12 +181,12 @@ static int parse_frequency(const char *text, uint32_t *frequency_hz)
     }
     errno = 0;
     mhz = strtod(text, &end);
-    if (errno != 0 || *end != '\0' || !(mhz >= 400.0 && mhz <= 480.0)) {
+    if (errno != 0 || *end != '\0' || !(mhz >= 136.0 && mhz <= 480.0)) {
         return 0;
     }
     hz = mhz * 1000000.0 + 0.5;
     *frequency_hz = (uint32_t)hz;
-    return 1;
+    return wavex_frequency_is_supported(*frequency_hz) ? 1 : 0;
 }
 
 static int parse_step(const char *text, uint32_t *step_hz)
