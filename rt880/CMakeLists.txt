@@ -11,6 +11,7 @@ add_library(wavex_rt880_core
     src/menu.c
     src/vfo.c
     src/channels.c
+    src/radio.c
 )
 target_include_directories(wavex_rt880_core
     PUBLIC
@@ -39,3 +40,7 @@ add_test(NAME wavex_rt880_vfo_tests COMMAND wavex_rt880_vfo_tests)
 add_executable(wavex_rt880_channel_tests tests/test_channels.c)
 target_link_libraries(wavex_rt880_channel_tests PRIVATE wavex_rt880_core)
 add_test(NAME wavex_rt880_channel_tests COMMAND wavex_rt880_channel_tests)
+
+add_executable(wavex_rt880_radio_tests tests/test_radio.c)
+target_link_libraries(wavex_rt880_radio_tests PRIVATE wavex_rt880_core)
+add_test(NAME wavex_rt880_radio_tests COMMAND wavex_rt880_radio_tests)
