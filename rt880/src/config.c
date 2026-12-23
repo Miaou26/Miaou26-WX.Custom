@@ -1,5 +1,6 @@
 #include "wavex/config.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,8 +61,9 @@ static bool parse_number(const char *text, unsigned long maximum,
         *text == '-' || *text == '+') {
         return false;
     }
+    errno = 0;
     parsed = strtoul(text, &end, 10);
-    if (*end != '\0' || parsed > maximum) {
+    if (errno != 0 || *end != '\0' || parsed > maximum) {
         return false;
     }
     *value = parsed;
@@ -118,6 +120,7 @@ bool wavex_config_load(const char *path, wavex_config_t *config)
     wavex_config_t loaded;
     size_t line_number = 0U;
     bool selected_seen = false;
+    bool io_error;
 
     if (path == NULL || config == NULL) {
         return false;
@@ -209,8 +212,12 @@ bool wavex_config_load(const char *path, wavex_config_t *config)
         }
     }
 
-    if (ferror(file) != 0 || fclose(file) != 0 ||
-        line_number < 4U || !selected_seen || !valid_config(&loaded)) {
+    io_error = ferror(file) != 0;
+    if (fclose(file) != 0) {
+        io_error = true;
+    }
+    if (io_error || line_number < 4U || !selected_seen ||
+        !valid_config(&loaded)) {
         return false;
     }
     *config = loaded;
