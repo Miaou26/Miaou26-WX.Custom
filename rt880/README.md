@@ -9,7 +9,8 @@ This directory is an independent starting point for the RT-880 target. It does n
 - Fixed-capacity channel memory manager (32 entries), with names, frequency, tuning step, add/edit/delete operations, and circular selection.
 - Hardware-independent radio state facade connecting VFO tuning, channel selection/editing, and a compact UI view model.
 - A native desktop executable for exercising the UI state machine.
-- Host-side unit tests for application state, menu navigation/actions, VFO boundaries, channel memory operations, and VFO/channel integration.
+- Versioned host-side configuration file preserving display preferences and up to 32 channel memories across launches, with strict validation and temporary-file replacement.
+- Host-side unit tests for application state, menu navigation/actions, VFO boundaries, channel memory operations, VFO/channel integration, and configuration persistence/validation.
 - No MCU assumptions, register access, RF driver, display driver, bootloader code, or firmware image.
 
 The host program is a development harness only. It is not firmware and cannot be flashed to a radio.
@@ -34,6 +35,7 @@ On Windows, run the generated `wavex_rt880_host.exe` from the build directory.
 - `e` opens the memory manager from either screen; `q` exits.
 - `m` opens the hierarchical menu. Under Radio: `VFO`, `Channels`, `Manage memories`, and `Scan`. Under Display: `Brightness` (1–10) and `Theme` (toggles light/dark). Selecting a menu action closes the menu automatically.
 - Brightness and theme are currently host-side software settings only; they do not control a physical display.
+- On startup, the host harness loads `wavex_rt880.cfg` from its current working directory. If no valid file exists, it starts with three demonstration memories and default display preferences. On normal exit (`q` or end of input), it saves the current memories, selected memory, brightness, and theme. The file format is versioned (`WAVEX_RT880_CONFIG 1`); invalid files are rejected as a whole rather than partially applied. This is desktop-file persistence only, not RT-880 flash/EEPROM support.
 - In the memory manager, enter pipe-separated commands:
   - `a|Name|433.500000|12500` adds a memory.
   - `u|2|Name modifie|446.006250|12500` updates memory 2.
