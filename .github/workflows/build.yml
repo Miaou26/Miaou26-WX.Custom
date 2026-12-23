@@ -31,3 +31,18 @@ jobs:
         with:
           name: wavex-uv32-pager
           path: src/wavex-uv32.bin
+
+
+  rt880-host:
+    name: RT-880 host build and tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CMake and Ninja
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang
+      - name: Configure RT-880 host project
+        run: cmake -S rt880 -B build/rt880 -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Debug
+      - name: Build RT-880 host and test executables
+        run: cmake --build build/rt880 --parallel
+      - name: Run RT-880 tests
+        run: ctest --test-dir build/rt880 --output-on-failure
