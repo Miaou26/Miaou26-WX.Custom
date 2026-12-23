@@ -8,6 +8,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 add_library(wavex_rt880_core
     src/app.c
+    src/menu.c
 )
 target_include_directories(wavex_rt880_core
     PUBLIC
@@ -24,3 +25,7 @@ enable_testing()
 add_executable(wavex_rt880_tests tests/test_app.c)
 target_link_libraries(wavex_rt880_tests PRIVATE wavex_rt880_core)
 add_test(NAME wavex_rt880_state_tests COMMAND wavex_rt880_tests)
+
+add_executable(wavex_rt880_menu_tests tests/test_menu.c)
+target_link_libraries(wavex_rt880_menu_tests PRIVATE wavex_rt880_core)
+add_test(NAME wavex_rt880_menu_tests COMMAND wavex_rt880_menu_tests)
