@@ -456,9 +456,14 @@ static int read_host_input(host_app_t *app)
 
     if (app->hal.input_read(app->hal.context, &event)) {
         switch (event.code) {
-        case WAVEX_HAL_INPUT_UP: return 'u';
-        case WAVEX_HAL_INPUT_DOWN: return 'd';
-        case WAVEX_HAL_INPUT_SELECT: return 's';
+        case WAVEX_HAL_INPUT_UP:
+            return (app->menu_open ||
+                    app->radio.screen == WAVEX_RADIO_SCREEN_CHANNELS) ? 'n' : 'u';
+        case WAVEX_HAL_INPUT_DOWN:
+            return (app->menu_open ||
+                    app->radio.screen == WAVEX_RADIO_SCREEN_CHANNELS) ? 'p' : 'd';
+        case WAVEX_HAL_INPUT_SELECT:
+            return app->menu_open ? 's' : 'm';
         case WAVEX_HAL_INPUT_BACK: return 'b';
         case WAVEX_HAL_INPUT_NONE:
         default: break;
