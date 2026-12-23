@@ -74,6 +74,7 @@ int main(void)
     wavex_hal_host_context_t host;
     wavex_hal_t host_hal;
     char output[16] = {0};
+    unsigned char oversized[WAVEX_STORAGE_VALUE_MAX_SIZE];
     size_t length = 99U;
     wavex_config_t config;
     wavex_config_t loaded;
@@ -117,15 +118,16 @@ int main(void)
     assert(loaded.brightness == 9U && loaded.dark_theme);
     assert(loaded.channels.count == 1U);
     assert(strcmp(loaded.channels.items[0].name, "Relais") == 0);
+    memory.corrupt_length = true;
+    length = 99U;
+    assert(!wavex_storage_read(&storage, "rt880.config.v1", oversized,
+                               sizeof(oversized), &length));
+    assert(length == 0U);
+    memory.corrupt_length = false;
+
     memory.value[0] = 'X';
     assert(!wavex_config_load_storage(&storage, &loaded));
     assert(loaded.brightness == 9U);
-
-    memory.corrupt_length = true;
-    length = 99U;
-    assert(!wavex_storage_read(&storage, "config.v1", output,
-                               sizeof(output), &length));
-    assert(length == 0U);
     wavex_hal_stop(&hal);
 
     wavex_hal_host_init(&host_hal, &host);
