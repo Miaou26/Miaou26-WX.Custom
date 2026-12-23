@@ -1,4 +1,5 @@
 #include "wavex/storage.h"
+#include "wavex/config.h"
 #include "wavex/hal_host.h"
 
 #include <assert.h>
@@ -74,6 +75,8 @@ int main(void)
     wavex_hal_t host_hal;
     char output[16] = {0};
     size_t length = 99U;
+    wavex_config_t config;
+    wavex_config_t loaded;
 
     hal.abi_version = WAVEX_HAL_ABI_VERSION;
     hal.struct_size = sizeof(hal);
@@ -102,6 +105,21 @@ int main(void)
                                 WAVEX_STORAGE_VALUE_MAX_SIZE + 1U));
     assert(!wavex_storage_read(&storage, "config.v1", output,
                                WAVEX_STORAGE_VALUE_MAX_SIZE + 1U, &length));
+
+    wavex_config_defaults(&config);
+    config.brightness = 9U;
+    config.dark_theme = true;
+    assert(wavex_channels_add(&config.channels, "Relais", 446006250U, 12500U));
+    assert(wavex_channels_select(&config.channels, 0U));
+    assert(wavex_config_save_storage(&storage, &config));
+    wavex_config_defaults(&loaded);
+    assert(wavex_config_load_storage(&storage, &loaded));
+    assert(loaded.brightness == 9U && loaded.dark_theme);
+    assert(loaded.channels.count == 1U);
+    assert(strcmp(loaded.channels.items[0].name, "Relais") == 0);
+    memory.value[0] = 'X';
+    assert(!wavex_config_load_storage(&storage, &loaded));
+    assert(loaded.brightness == 9U);
 
     memory.corrupt_length = true;
     length = 99U;
