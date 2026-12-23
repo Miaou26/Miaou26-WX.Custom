@@ -17,6 +17,8 @@ typedef struct {
     wavex_menu_state_t menu;
     int menu_open;
     int scan_simulated;
+    unsigned int brightness;
+    int dark_theme;
 } host_app_t;
 
 static void print_frequency(uint32_t frequency_hz)
@@ -230,6 +232,41 @@ static void manage_channels(host_app_t *app)
     }
 }
 
+
+static void discard_input_line(void)
+{
+    int ch;
+    do {
+        ch = getchar();
+    } while (ch != '\n' && ch != EOF);
+}
+
+static void set_brightness(host_app_t *app)
+{
+    char line[32];
+    char *end;
+    unsigned long value;
+
+    printf("Luminosite actuelle: %u/10. Nouvelle valeur (1-10): ",
+           app->brightness);
+    if (fgets(line, sizeof(line), stdin) == NULL) {
+        return;
+    }
+    errno = 0;
+    value = strtoul(line, &end, 10);
+    while (*end == ' ' || *end == '\t' || *end == '\r' || *end == '\n') {
+        ++end;
+    }
+    if (errno != 0 || end == line || *end != '\0' ||
+        value < 1UL || value > 10UL) {
+        puts("Valeur invalide; luminosite conservee.");
+        return;
+    }
+    app->brightness = (unsigned int)value;
+    printf("Luminosite reglee a %u/10 (simulation logicielle).\n",
+           app->brightness);
+}
+
 static void apply_menu_action(host_app_t *app, wavex_menu_action_t action)
 {
     switch (action) {
@@ -241,14 +278,19 @@ static void apply_menu_action(host_app_t *app, wavex_menu_action_t action)
         app->scan_simulated = 0;
         wavex_radio_show_screen(&app->radio, WAVEX_RADIO_SCREEN_CHANNELS);
         break;
+    case WAVEX_MENU_ACTION_MANAGE_CHANNELS:
+        manage_channels(app);
+        break;
     case WAVEX_MENU_ACTION_START_SCAN:
         app->scan_simulated = !app->scan_simulated;
         break;
     case WAVEX_MENU_ACTION_SET_BRIGHTNESS:
-        puts("Luminosite : option d'interface a implementer.");
+        set_brightness(app);
         break;
     case WAVEX_MENU_ACTION_SET_THEME:
-        puts("Theme : option d'interface a implementer.");
+        app->dark_theme = !app->dark_theme;
+        printf("Theme %s active (simulation logicielle).\\n",
+               app->dark_theme ? "sombre" : "clair");
         break;
     case WAVEX_MENU_ACTION_SHOW_ABOUT:
         puts("WaveX RT-880 host harness - modele logiciel sans pilote materiel.");
@@ -279,6 +321,8 @@ static int initialize(host_app_t *app)
     wavex_menu_init(&app->menu, menu_items, menu_count);
     app->menu_open = 0;
     app->scan_simulated = 0;
+    app->brightness = 7U;
+    app->dark_theme = 0;
     return 1;
 }
 
@@ -309,10 +353,19 @@ int main(void)
             case 'p':
                 wavex_menu_move(&app.menu, -1);
                 break;
-            case 's':
+            case 's': {
+                wavex_menu_action_t action;
                 (void)wavex_menu_select(&app.menu);
-                apply_menu_action(&app, wavex_menu_take_action(&app.menu));
+                action = wavex_menu_take_action(&app.menu);
+                discard_input_line();
+                apply_menu_action(&app, action);
+                if (action != WAVEX_MENU_ACTION_NONE) {
+                    app.menu_open = 0;
+                    menu_items = wavex_menu_default_items(&menu_count);
+                    wavex_menu_init(&app.menu, menu_items, menu_count);
+                }
                 break;
+            }
             case 'b':
                 if (!wavex_menu_back(&app.menu)) {
                     app.menu_open = 0;
@@ -336,6 +389,7 @@ int main(void)
                 wavex_radio_show_screen(&app.radio, WAVEX_RADIO_SCREEN_CHANNELS);
                 break;
             case 'e':
+                discard_input_line();
                 manage_channels(&app);
                 break;
             case 'v':
