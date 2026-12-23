@@ -73,6 +73,7 @@ static bool parse_number(const char *text, unsigned long maximum,
 bool wavex_config_save(const char *path, const wavex_config_t *config)
 {
     char temporary[1024];
+    char backup[1024];
     FILE *file;
     size_t i;
     bool ok = true;
@@ -82,6 +83,7 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
         return false;
     }
     (void)snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    (void)snprintf(backup, sizeof(backup), "%s.bak", path);
     file = fopen(temporary, "w");
     if (file == NULL) {
         return false;
@@ -104,10 +106,26 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     if (fclose(file) != 0) {
         ok = false;
     }
-    if (!ok || rename(temporary, path) != 0) {
+    if (!ok) {
         (void)remove(temporary);
         return false;
     }
+    if (rename(temporary, path) == 0) {
+        return true;
+    }
+
+    /* Some C libraries do not replace an existing destination with rename(). */
+    (void)remove(backup);
+    if (rename(path, backup) != 0) {
+        (void)remove(temporary);
+        return false;
+    }
+    if (rename(temporary, path) != 0) {
+        (void)rename(backup, path);
+        (void)remove(temporary);
+        return false;
+    }
+    (void)remove(backup);
     return true;
 }
 
