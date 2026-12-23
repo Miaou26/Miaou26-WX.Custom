@@ -5,8 +5,9 @@ This directory is an independent starting point for the RT-880 target. It does n
 ## Current scope
 
 - Portable C11 application state and event handling.
+- Hardware-independent VFO frequency and tuning-step service with range checks.
 - A native desktop executable for exercising the UI state machine.
-- A small test executable.
+- Host-side unit tests for application state, menu navigation, and VFO boundaries.
 - No MCU assumptions, register access, RF driver, display driver, bootloader code, or firmware image.
 
 The host program is a development harness only. It is not firmware and cannot be flashed to a radio.
@@ -36,6 +37,6 @@ On Windows, run the generated `wavex_rt880_host.exe` from the build directory.
 
 The RT-880 MCU, PCB revision, display controller and bus, radio IC, audio path, keypad wiring, storage, flash layout, and boot/recovery method are not yet confirmed. Hardware-specific implementation must wait for that identification.
 
-Transmit is deliberately absent from this skeleton. Future RF work must default to receive-only tests, keep PTT inactive at boot, validate transmit frequency and regional limits, and enter a safe state on errors.
+The VFO stores a receive/display tuning frequency only; it has no transmit-frequency or PTT interface. Transmit is deliberately absent from this skeleton. Future RF work must default to receive-only tests, keep PTT inactive at boot, validate transmit frequency and regional limits, and enter a safe state on errors.
 
 Do not modify the UV-32 build files to integrate this target. Do not copy code from third-party firmware repositories unless its licence explicitly permits the intended use.
