@@ -8,6 +8,11 @@
 extern "C" {
 #endif
 
+/*
+ * Standalone navigation-state prototype, retained for isolated tests.
+ * The desktop host uses wavex_radio_t and wavex_menu_state_t instead;
+ * this type is not the authoritative host application state.
+ */
 typedef enum {
     WAVEX_SCREEN_HOME = 0,
     WAVEX_SCREEN_VFO,
