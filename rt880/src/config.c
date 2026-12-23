@@ -422,17 +422,19 @@ bool wavex_config_load_storage(const wavex_storage_t *storage,
 bool wavex_config_load(const char *path, wavex_config_t *config)
 {
     char backup_path[1024];
+    char previous_path[1024];
 
     if (path == NULL || config == NULL || path[0] == '\0' ||
-        strlen(path) + sizeof(".bak") > sizeof(backup_path)) {
+        strlen(path) + sizeof(".bak.prev") > sizeof(backup_path)) {
         return false;
     }
 
-    /* Prefer the primary file; use the persistent backup only if it is invalid. */
-    if (config_load_file(path, config)) {
-        return true;
-    }
+    /* Prefer the newest valid generation, then fall back one generation. */
+    if (config_load_file(path, config)) return true;
 
     (void)snprintf(backup_path, sizeof(backup_path), "%s.bak", path);
-    return config_load_file(backup_path, config);
+    if (config_load_file(backup_path, config)) return true;
+
+    (void)snprintf(previous_path, sizeof(previous_path), "%s.bak.prev", path);
+    return config_load_file(previous_path, config);
 }
