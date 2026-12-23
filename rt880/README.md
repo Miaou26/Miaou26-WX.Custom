@@ -6,8 +6,9 @@ This directory is an independent starting point for the RT-880 target. It does n
 
 - Portable C11 application state and event handling.
 - Hardware-independent VFO frequency and tuning-step service with range checks.
+- Fixed-capacity channel memory manager (32 entries), with names, frequency, tuning step, editing, and circular selection.
 - A native desktop executable for exercising the UI state machine.
-- Host-side unit tests for application state, menu navigation, and VFO boundaries.
+- Host-side unit tests for application state, menu navigation, VFO boundaries, and channel memory operations.
 - No MCU assumptions, register access, RF driver, display driver, bootloader code, or firmware image.
 
 The host program is a development harness only. It is not firmware and cannot be flashed to a radio.
