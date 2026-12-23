@@ -1,4 +1,5 @@
 #include "wavex/config.h"
+#include "wavex/bands.h"
 #include "wavex/storage.h"
 
 #include <errno.h>
@@ -33,8 +34,7 @@ static bool valid_config(const wavex_config_t *config)
             ++length;
         }
         if (length == 0U || length >= WAVEX_CHANNEL_NAME_LENGTH ||
-            channel->frequency_hz < 400000000U ||
-            channel->frequency_hz > 480000000U ||
+            !wavex_frequency_is_supported(channel->frequency_hz) ||
             channel->step_hz == 0U) {
             return false;
         }
@@ -220,9 +220,9 @@ bool wavex_config_load(const char *path, wavex_config_t *config)
             *separator = '\0';
             step_text = separator + 1;
             if (strchr(step_text, '|') != NULL ||
-                !parse_number(frequency_text, 480000000UL, &frequency) ||
+                !parse_number(frequency_text, WAVEX_UHF_MAX_FREQUENCY_HZ, &frequency) ||
                 !parse_number(step_text, 4294967295UL, &step) ||
-                frequency < 400000000UL || step == 0UL ||
+                !wavex_frequency_is_supported((uint32_t)frequency) || step == 0UL ||
                 !wavex_channels_add(&loaded.channels, name,
                                     (uint32_t)frequency, (uint32_t)step)) {
                 (void)fclose(file);
