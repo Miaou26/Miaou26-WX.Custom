@@ -5,7 +5,7 @@ This directory is an independent starting point for the RT-880 target. It does n
 ## Current scope
 
 - Portable C11 application state, VFO, channel memories, menu, and radio view model.
-- Versioned host-side configuration file and bounded in-memory diagnostic history.
+- Versioned configuration serialization shared by the HAL key/value store and the legacy host-side file, plus bounded in-memory diagnostic history.
 - A versioned Hardware Abstraction Layer (HAL) contract for lifecycle, display presentation, input events, key/value storage, and optional receive-side radio tuning/status.
 - A bounded storage facade over the HAL callbacks, with key validation, 4 KiB value limits, defensive read-length checks, and mock-backed tests.
 - Deterministic host HAL stub and mock-based interface tests.
@@ -31,21 +31,21 @@ ctest --test-dir build/rt880-host --output-on-failure
 - In channel view: `n` / `p` select memories; `v` returns to VFO.
 - `e` opens memory management; `l` displays diagnostics; `q` exits.
 - Menu actions include VFO, channels, memory management, simulated scan, brightness, and theme.
-- Brightness and theme are software settings only. Configuration is stored in `wavex_rt880.cfg` in the current working directory; this is desktop-file persistence, not radio flash/EEPROM.
+- Brightness and theme are software settings only. Configuration is loaded from the HAL key/value store first, then from `wavex_rt880.cfg`; saves try the HAL store first and fall back to the desktop file. The host stub reports HAL storage as unsupported, so the file remains the effective persistence on desktop; neither path implies radio flash/EEPROM access.
 - Diagnostics are a 64-entry RAM ring buffer, cleared at launch; they are not persistent audit storage.
 - Memory manager commands: `a|Name|433.500000|12500`, `u|2|Name modifie|446.006250|12500`, `d|2`, `s|2`, `q`. Frequency is MHz (400–480); step is Hz; names are limited to 15 characters.
 
 ## HAL contract
 
-`wavex_hal_t` carries an ABI version, structure size, capability flags, opaque context, and callbacks. Required callbacks cover start/stop, display, input, and storage. Radio tune/status callbacks are optional and must both be present when `WAVEX_HAL_CAP_RADIO_TUNE` is advertised. The host executable starts and stops the host HAL, sends each radio view to its display callback, and polls the HAL input callback before falling back to console input. The stub stores the last rendered view in RAM and returns no input events. Its storage callbacks explicitly report unsupported; configuration continues to use the separate desktop file. This is a software integration test, not a physical display or keypad driver.
+`wavex_hal_t` carries an ABI version, structure size, capability flags, opaque context, and callbacks. Required callbacks cover start/stop, display, input, and storage. Radio tune/status callbacks are optional and must both be present when `WAVEX_HAL_CAP_RADIO_TUNE` is advertised. The host executable starts and stops the host HAL, sends each radio view to its display callback, and polls the HAL input callback before falling back to console input. The stub stores the last rendered view in RAM and returns no input events. Its storage callbacks explicitly report unsupported; the configuration layer therefore falls back to the legacy desktop file. This is a software integration test, not a physical display or keypad driver.
 
-The storage facade (`wavex/storage.h`) is backend-neutral. It validates logical keys (ASCII letters, digits, dot, underscore and hyphen), limits values to 4096 bytes, clears read lengths on failure, and rejects a backend that reports more bytes than the supplied capacity. Its tests exercise a mock in-memory backend and confirm that the host stub's unsupported storage remains a clean failure. The configuration serializer is not yet migrated to this facade; the desktop file remains authoritative in the host harness.
+The storage facade (`wavex/storage.h`) is backend-neutral. It validates logical keys (ASCII letters, digits, dot, underscore and hyphen), limits values to 4096 bytes, clears read lengths on failure, and rejects a backend that reports more bytes than the supplied capacity. Its tests exercise a mock in-memory backend and confirm that the host stub's unsupported storage remains a clean failure. The configuration serializer now reads and writes the same version-1 text payload through the storage facade under key `rt880.config.v1`. The decoder validates the version, fields, channel bounds and complete payload before updating the destination structure. The desktop file parser remains available for migration/fallback, so existing `wavex_rt880.cfg` files remain readable. Tests cover a mock-backed configuration round-trip and rejection of a corrupted payload.
 
 The HAL intentionally has **no transmit, PTT, RF power, or modulation API**. Radio tuning is only an optional receive-side interface contract; the host stub does not implement it. A future target backend must be written only after the MCU, PCB revision, display controller/bus, radio IC, audio path, keypad wiring, storage, flash layout, and recovery method are confirmed.
 
 ## Host HAL integration
 
-The host harness maps HAL input events to existing controls contextually: UP/DOWN tune the VFO on the VFO screen and navigate lists/menus elsewhere; SELECT opens the menu or activates the current menu item; BACK returns to the previous screen/menu level. The console remains available when the stub has no event. The display callback receives the current radio view plus brightness and theme on every refresh. The host stub only captures these values in RAM; it does not draw pixels. The HAL storage callbacks are not wired to the configuration file, which remains a host-only persistence mechanism.
+The host harness maps HAL input events to existing controls contextually: UP/DOWN tune the VFO on the VFO screen and navigate lists/menus elsewhere; SELECT opens the menu or activates the current menu item; BACK returns to the previous screen/menu level. The console remains available when the stub has no event. The display callback receives the current radio view plus brightness and theme on every refresh. The host stub only captures these values in RAM; it does not draw pixels. Configuration persistence tries the HAL key/value callbacks before falling back to the host file; the host stub deliberately returns unsupported for storage.
 
 ## Safety and integration policy
 
