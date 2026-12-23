@@ -21,6 +21,7 @@ typedef struct {
     wavex_radio_t radio;
     wavex_hal_t hal;
     wavex_hal_host_context_t hal_host;
+    wavex_storage_t storage;
     wavex_diagnostics_t diagnostics;
     wavex_menu_state_t menu;
     int menu_open;
@@ -383,7 +384,8 @@ static void load_config_into_app(host_app_t *app)
     size_t i;
 
     wavex_config_defaults(&config);
-    if (!wavex_config_load(RT880_CONFIG_PATH, &config)) {
+    if (!wavex_config_load_storage(&app->storage, &config) &&
+        !wavex_config_load(RT880_CONFIG_PATH, &config)) {
         puts("Configuration absente ou invalide; utilisation des valeurs de demonstration.");
         (void)wavex_radio_channel_add(&app->radio, "Canal 1", 433500000U, 12500U);
         (void)wavex_radio_channel_add(&app->radio, "Canal 2", 446006250U, 12500U);
@@ -421,6 +423,7 @@ static int save_app_config(const host_app_t *app)
     config.brightness = app->brightness;
     config.dark_theme = app->dark_theme != 0;
     config.channels = app->radio.channels;
+    if (wavex_config_save_storage(&app->storage, &config)) return 1;
     return wavex_config_save(RT880_CONFIG_PATH, &config);
 }
 
@@ -436,7 +439,8 @@ static int initialize(host_app_t *app)
     }
 
     wavex_hal_host_init(&app->hal, &app->hal_host);
-    if (!wavex_hal_validate(&app->hal) || !wavex_hal_start(&app->hal)) {
+    if (!wavex_hal_validate(&app->hal) || !wavex_hal_start(&app->hal) ||
+        !wavex_storage_init(&app->storage, &app->hal)) {
         return 0;
     }
 
