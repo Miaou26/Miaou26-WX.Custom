@@ -87,6 +87,7 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     char previous[1024];
     FILE *file;
     FILE *check;
+    wavex_config_t verified;
     size_t i;
     bool ok = true;
     bool primary_exists = false;
@@ -115,7 +116,7 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
                     (unsigned int)channel->step_hz) < 0) ok = false;
     }
     if (fclose(file) != 0) ok = false;
-    if (!ok) {
+    if (!ok || !config_load_file(temporary, &verified)) {
         (void)remove(temporary);
         return false;
     }
