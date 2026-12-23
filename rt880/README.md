@@ -4,17 +4,14 @@ This directory is an independent starting point for the RT-880 target. It does n
 
 ## Current scope
 
-- Portable C11 application state and event handling.
-- Hardware-independent VFO frequency and tuning-step service with range checks.
-- Fixed-capacity channel memory manager (32 entries), with names, frequency, tuning step, add/edit/delete operations, and circular selection.
-- Hardware-independent radio state facade connecting VFO tuning, channel selection/editing, and a compact UI view model.
-- A native desktop executable for exercising the UI state machine.
-- Versioned host-side configuration file preserving display preferences and up to 32 channel memories across launches, with strict validation and temporary-file replacement.
-- Bounded diagnostic event history (64 records) with sequence numbers, severity, event identifiers, and numeric context; old entries are overwritten when the ring buffer fills.
-- Host-side unit tests for application state, menu navigation/actions, VFO boundaries, channel memory operations, VFO/channel integration, configuration persistence/validation, and diagnostic ring-buffer behavior.
-- No MCU assumptions, register access, RF driver, display driver, bootloader code, or firmware image.
+- Portable C11 application state, VFO, channel memories, menu, and radio view model.
+- Versioned host-side configuration file and bounded in-memory diagnostic history.
+- A versioned Hardware Abstraction Layer (HAL) contract for lifecycle, display presentation, input events, key/value storage, and optional receive-side radio tuning/status.
+- Deterministic host HAL stub and mock-based interface tests.
+- Native desktop executable and host-side unit tests.
+- No MCU assumptions, register access, physical peripheral driver, bootloader code, or firmware image.
 
-The host program is a development harness only. It is not firmware and cannot be flashed to a radio.
+The host program is a development harness only. It is not firmware and cannot be flashed to a radio. The HAL is an interface contract, not evidence that the RT-880 hardware is identified or supported.
 
 ## Build and run
 
@@ -27,27 +24,22 @@ ctest --test-dir build/rt880-host --output-on-failure
 ./build/rt880-host/wavex_rt880_host
 ```
 
-On Windows, run the generated `wavex_rt880_host.exe` from the build directory.
+## Host controls
 
-## Controls in the host harness
+- In VFO: `u` / `d` tune the software VFO; `c` opens channel view; `m` opens the menu.
+- In channel view: `n` / `p` select memories; `v` returns to VFO.
+- `e` opens memory management; `l` displays diagnostics; `q` exits.
+- Menu actions include VFO, channels, memory management, simulated scan, brightness, and theme.
+- Brightness and theme are software settings only. Configuration is stored in `wavex_rt880.cfg` in the current working directory; this is desktop-file persistence, not radio flash/EEPROM.
+- Diagnostics are a 64-entry RAM ring buffer, cleared at launch; they are not persistent audit storage.
+- Memory manager commands: `a|Name|433.500000|12500`, `u|2|Name modifie|446.006250|12500`, `d|2`, `s|2`, `q`. Frequency is MHz (400–480); step is Hz; names are limited to 15 characters.
 
-- In VFO: `u` / `d` tune up/down; `c` opens channel view; `m` opens the menu.
-- In channel view: `n` / `p` select the next/previous memory; `v` returns to VFO.
-- `e` opens the memory manager from either screen; `l` displays the diagnostic event history; `q` exits.
-- `m` opens the hierarchical menu. Under Radio: `VFO`, `Channels`, `Manage memories`, and `Scan`. Under Display: `Brightness` (1–10) and `Theme` (toggles light/dark). Selecting a menu action closes the menu automatically.
-- Brightness and theme are currently host-side software settings only; they do not control a physical display.
-- The diagnostic history records startup/configuration outcomes, VFO tuning, memory add/edit/delete/select operations, menu actions, scan toggles, and display changes. It is an in-memory ring buffer and is cleared on each launch; it is intended for interactive debugging, not persistent audit storage. Values identify the affected index, direction, action or setting, not a timestamp.
-- On startup, the host harness loads `wavex_rt880.cfg` from its current working directory. If no valid file exists, it starts with three demonstration memories and default display preferences. On normal exit (`q` or end of input), it saves the current memories, selected memory, brightness, and theme. The file format is versioned (`WAVEX_RT880_CONFIG 1`); invalid files are rejected as a whole rather than partially applied. This is desktop-file persistence only, not RT-880 flash/EEPROM support.
-- In the memory manager, enter pipe-separated commands:
-  - `a|Name|433.500000|12500` adds a memory.
-  - `u|2|Name modifie|446.006250|12500` updates memory 2.
-  - `d|2` deletes memory 2; `s|2` selects memory 2; `q` closes the manager.
-- Frequency is entered in MHz (400–480 MHz); step is entered in Hz. Names are limited to 15 characters.
+## HAL contract
 
-## Safety and hardware policy
+`wavex_hal_t` carries an ABI version, structure size, capability flags, opaque context, and callbacks. Required callbacks cover start/stop, display, input, and storage. Radio tune/status callbacks are optional and must both be present when `WAVEX_HAL_CAP_RADIO_TUNE` is advertised. The host stub stores the last rendered view in RAM, returns no input events, and explicitly reports storage as unsupported. It does not connect to `main_host.c` as a physical device backend.
 
-The RT-880 MCU, PCB revision, display controller and bus, radio IC, audio path, keypad wiring, storage, flash layout, and boot/recovery method are not yet confirmed. Hardware-specific implementation must wait for that identification.
+The HAL intentionally has **no transmit, PTT, RF power, or modulation API**. Radio tuning is only an optional receive-side interface contract; the host stub does not implement it. A future target backend must be written only after the MCU, PCB revision, display controller/bus, radio IC, audio path, keypad wiring, storage, flash layout, and recovery method are confirmed.
 
-The VFO stores a receive/display tuning frequency only; it has no transmit-frequency or PTT interface. Transmit is deliberately absent from this skeleton. Future RF work must default to receive-only tests, keep PTT inactive at boot, validate transmit frequency and regional limits, and enter a safe state on errors.
+## Safety and integration policy
 
-Do not modify the UV-32 build files to integrate this target. Do not copy code from third-party firmware repositories unless its licence explicitly permits the intended use.
+The RT-880 hardware is not yet identified. Do not infer pinouts, buses, registers, RF capabilities, or flash layout. Keep PTT inactive at boot in any future hardware work, default to receive-only validation, and enter a safe state on errors. Do not modify the UV-32 build files to integrate this target. Do not copy third-party firmware code unless its licence permits the intended use.
