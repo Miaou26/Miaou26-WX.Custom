@@ -16,6 +16,9 @@ int main(void)
 {
     const char *path = "wavex_config_test.cfg";
     const char *bad_path = "wavex_config_invalid.cfg";
+    const char *backup_path = "wavex_config_test.cfg.bak";
+    char backup_text[16];
+    FILE *backup_file;
     wavex_config_t config;
     wavex_config_t loaded;
     wavex_config_t unchanged;
@@ -43,8 +46,15 @@ int main(void)
     assert(loaded.channels.items[1].frequency_hz == 433500000U);
     assert(loaded.channels.items[2].frequency_hz == 145500000U);
 
+    /* A pre-existing persistent backup must survive a successful save. */
+    write_text(backup_path, "keep-backup");
     config.brightness = 8U;
     assert(wavex_config_save(path, &config));
+    backup_file = fopen(backup_path, "r");
+    assert(backup_file != NULL);
+    assert(fgets(backup_text, sizeof(backup_text), backup_file) != NULL);
+    assert(strcmp(backup_text, "keep-backup") == 0);
+    assert(fclose(backup_file) == 0);
     assert(wavex_config_load(path, &loaded));
     assert(loaded.brightness == 8U);
 
@@ -71,6 +81,7 @@ int main(void)
 
     (void)remove(path);
     (void)remove(bad_path);
+    (void)remove(backup_path);
     puts("RT-880 config persistence tests: OK");
     return 0;
 }
