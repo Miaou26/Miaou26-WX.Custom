@@ -127,6 +127,17 @@ int main(void)
     assert(length == 0U);
     memory.corrupt_length = false;
 
+    /* Numeric fields in the serialized format must contain digits only. */
+    memory.value[memory.length] = '\0';
+    {
+        char *brightness = strstr((char *)memory.value, "brightness=9");
+        assert(brightness != NULL);
+        brightness[11] = ' ';
+        assert(!wavex_config_load_storage(&storage, &loaded));
+        assert(loaded.brightness == 9U);
+        brightness[11] = '9';
+    }
+
     memory.value[0] = 'X';
     assert(!wavex_config_load_storage(&storage, &loaded));
     assert(loaded.brightness == 9U);
