@@ -411,7 +411,7 @@ static void load_config_into_app(host_app_t *app)
         (void)wavex_radio_channel_select(&app->radio,
                                          config.channels.selected_index);
     }
-    printf("Configuration chargee depuis %s.\n", RT880_CONFIG_PATH);
+    puts("Configuration chargee (stockage HAL ou fichier hote).");
     wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CONFIG_LOADED, (int32_t)config.channels.count);
 }
 
@@ -575,7 +575,7 @@ int main(void)
 
     if (save_app_config(&app)) {
         wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CONFIG_SAVED, (int32_t)app.radio.channels.count);
-        printf("Configuration sauvegardee dans %s.\n", RT880_CONFIG_PATH);
+        puts("Configuration sauvegardee (stockage HAL ou fichier hote).");
     } else {
         wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_ERROR, WAVEX_EVENT_CONFIG_SAVE_FAILED, -1);
         fprintf(stderr, "Impossible de sauvegarder %s.\n", RT880_CONFIG_PATH);
