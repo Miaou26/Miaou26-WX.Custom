@@ -13,6 +13,7 @@ add_library(wavex_rt880_core
     src/channels.c
     src/radio.c
     src/config.c
+    src/diagnostics.c
 )
 target_include_directories(wavex_rt880_core
     PUBLIC
@@ -49,3 +50,7 @@ add_test(NAME wavex_rt880_radio_tests COMMAND wavex_rt880_radio_tests)
 add_executable(wavex_rt880_config_tests tests/test_config.c)
 target_link_libraries(wavex_rt880_config_tests PRIVATE wavex_rt880_core)
 add_test(NAME wavex_rt880_config_tests COMMAND wavex_rt880_config_tests)
+
+add_executable(wavex_rt880_diagnostics_tests tests/test_diagnostics.c)
+target_link_libraries(wavex_rt880_diagnostics_tests PRIVATE wavex_rt880_core)
+add_test(NAME wavex_rt880_diagnostics_tests COMMAND wavex_rt880_diagnostics_tests)
