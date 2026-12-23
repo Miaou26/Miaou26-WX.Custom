@@ -99,7 +99,7 @@ int main(void)
 
     /* A valid persistent backup recovers a missing or invalid primary file. */
     assert(wavex_config_save(backup_path, &config));
-    write_text(path, "invalid primary config\\n");
+    write_text(path, "invalid primary config\n");
     wavex_config_defaults(&loaded);
     assert(wavex_config_load(path, &loaded));
     assert(loaded.brightness == config.brightness);
@@ -107,12 +107,12 @@ int main(void)
     /* A valid primary always wins over a corrupt backup. */
     config.brightness = 6U;
     assert(wavex_config_save(path, &config));
-    write_text(backup_path, "invalid backup config\\n");
+    write_text(backup_path, "invalid backup config\n");
     assert(wavex_config_load(path, &loaded));
     assert(loaded.brightness == 6U);
 
     /* If neither copy validates, the caller's configuration stays untouched. */
-    write_text(path, "invalid primary config\\n");
+    write_text(path, "invalid primary config\n");
     unchanged = loaded;
     unchanged.brightness = 4U;
     loaded = unchanged;
