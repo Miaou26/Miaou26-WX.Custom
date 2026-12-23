@@ -18,19 +18,22 @@ int main(void)
     assert(current != NULL);
     assert(current->label[0] == 'R');
 
-    /* Enter Radio, then choose Scan. */
+    /* Enter Radio, select memory management, then Scan. */
     assert(wavex_menu_select(&menu) == false);
     assert(menu.depth == 1U);
     wavex_menu_move(&menu, 1);
     wavex_menu_move(&menu, 1);
     current = wavex_menu_current_item(&menu);
     assert(current != NULL);
-    assert(current->action == WAVEX_MENU_ACTION_START_SCAN);
-    wavex_menu_move(&menu, -1);
+    assert(current->action == WAVEX_MENU_ACTION_MANAGE_CHANNELS);
+    assert(wavex_menu_select(&menu) == true);
+    assert(wavex_menu_take_action(&menu) == WAVEX_MENU_ACTION_MANAGE_CHANNELS);
+    assert(wavex_menu_take_action(&menu) == WAVEX_MENU_ACTION_NONE);
+
+    wavex_menu_move(&menu, 1);
     current = wavex_menu_current_item(&menu);
     assert(current != NULL);
-    assert(current->action == WAVEX_MENU_ACTION_MANAGE_CHANNELS);
-    wavex_menu_move(&menu, 1);
+    assert(current->action == WAVEX_MENU_ACTION_START_SCAN);
     assert(wavex_menu_select(&menu) == true);
     assert(wavex_menu_take_action(&menu) == WAVEX_MENU_ACTION_START_SCAN);
     assert(wavex_menu_take_action(&menu) == WAVEX_MENU_ACTION_NONE);
