@@ -58,9 +58,16 @@ static bool parse_number(const char *text, unsigned long maximum,
     char *end;
     unsigned long parsed;
 
-    if (text == NULL || value == NULL || *text == '\0' ||
-        *text == '-' || *text == '+') {
+    const unsigned char *cursor;
+
+    if (text == NULL || value == NULL || *text == '\0') {
         return false;
+    }
+    /* The on-disk format is deliberately strict: ASCII decimal digits only. */
+    for (cursor = (const unsigned char *)text; *cursor != '\0'; ++cursor) {
+        if (*cursor < '0' || *cursor > '9') {
+            return false;
+        }
     }
     errno = 0;
     parsed = strtoul(text, &end, 10);
