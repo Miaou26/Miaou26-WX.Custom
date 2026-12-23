@@ -133,9 +133,20 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
      * Move the old file aside first, then restore it if installing the new
      * file fails. Never delete the persistent .bak file as part of this path.
      */
+    errno = 0;
     backup_check = fopen(backup, "r");
     if (backup_check != NULL) {
         (void)fclose(backup_check);
+        (void)remove(temporary);
+        return false;
+    }
+    /*
+     * A failed fopen() is not proof that the name is unused: it may be an
+     * access or I/O error. Only proceed when the implementation explicitly
+     * reports that the backup path does not exist. If errno is unavailable
+     * or ambiguous, fail closed and preserve both existing files.
+     */
+    if (errno != ENOENT) {
         (void)remove(temporary);
         return false;
     }
