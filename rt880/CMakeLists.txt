@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(wavex_rt880_host VERSION 0.1.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+add_library(wavex_rt880_core
+    src/app.c
+)
+target_include_directories(wavex_rt880_core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(wavex_rt880_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+add_executable(wavex_rt880_host src/main_host.c)
+target_link_libraries(wavex_rt880_host PRIVATE wavex_rt880_core)
+
+enable_testing()
+add_executable(wavex_rt880_tests tests/test_app.c)
+target_link_libraries(wavex_rt880_tests PRIVATE wavex_rt880_core)
+add_test(NAME wavex_rt880_state_tests COMMAND wavex_rt880_tests)
