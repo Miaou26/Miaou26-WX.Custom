@@ -16,7 +16,7 @@ bool wavex_radio_init(wavex_radio_t *radio,
                       uint32_t initial_hz,
                       uint32_t step_hz)
 {
-    if (radio == 0 ||
+    if (radio == 0 || !wavex_frequency_is_supported(initial_hz) ||
         !wavex_vfo_init(&radio->vfo, minimum_hz, maximum_hz,
                         initial_hz, step_hz)) {
         return false;
@@ -27,19 +27,53 @@ bool wavex_radio_init(wavex_radio_t *radio,
     return true;
 }
 
+static uint32_t current_band_minimum(uint32_t frequency_hz)
+{
+    return frequency_hz <= WAVEX_VHF_MAX_FREQUENCY_HZ
+               ? WAVEX_VHF_MIN_FREQUENCY_HZ
+               : WAVEX_UHF_MIN_FREQUENCY_HZ;
+}
+
+static uint32_t current_band_maximum(uint32_t frequency_hz)
+{
+    return frequency_hz <= WAVEX_VHF_MAX_FREQUENCY_HZ
+               ? WAVEX_VHF_MAX_FREQUENCY_HZ
+               : WAVEX_UHF_MAX_FREQUENCY_HZ;
+}
+
 bool wavex_radio_tune_up(wavex_radio_t *radio)
 {
-    return radio != 0 && wavex_vfo_step_up(&radio->vfo);
+    uint32_t maximum;
+
+    if (radio == 0 || !wavex_frequency_is_supported(radio->vfo.frequency_hz)) {
+        return false;
+    }
+    maximum = current_band_maximum(radio->vfo.frequency_hz);
+    if (radio->vfo.frequency_hz > maximum ||
+        radio->vfo.step_hz > maximum - radio->vfo.frequency_hz) {
+        return false;
+    }
+    return wavex_vfo_step_up(&radio->vfo);
 }
 
 bool wavex_radio_tune_down(wavex_radio_t *radio)
 {
-    return radio != 0 && wavex_vfo_step_down(&radio->vfo);
+    uint32_t minimum;
+
+    if (radio == 0 || !wavex_frequency_is_supported(radio->vfo.frequency_hz)) {
+        return false;
+    }
+    minimum = current_band_minimum(radio->vfo.frequency_hz);
+    if (radio->vfo.frequency_hz < minimum ||
+        radio->vfo.step_hz > radio->vfo.frequency_hz - minimum) {
+        return false;
+    }
+    return wavex_vfo_step_down(&radio->vfo);
 }
 
 bool wavex_radio_set_frequency(wavex_radio_t *radio, uint32_t frequency_hz)
 {
-    return radio != 0 &&
+    return radio != 0 && wavex_frequency_is_supported(frequency_hz) &&
            wavex_vfo_set_frequency(&radio->vfo, frequency_hz);
 }
 
