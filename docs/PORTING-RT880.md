@@ -2,6 +2,19 @@
 
 > État : analyse documentaire uniquement. Aucun firmware compilé, aucune radio connectée, aucun flash effectué.
 
+## Configuration de la radio utilisateur
+
+Informations communiquées par l'utilisateur, sans démontage :
+- Modèle : Radtel RT-880 (pas RT-880G).
+- Écran couleur, résolution annoncée : 240 × 320 pixels.
+- GPS absent.
+- Bluetooth absent.
+- APRS absent.
+- Firmware actuellement installé : firmware Radtel d'origine.
+- Révision de carte et référence exacte du contrôleur LCD non confirmées physiquement.
+
+La résolution 240 × 320 est utile pour préparer l'interface, mais ne suffit pas à confirmer le contrôleur LCD, le brochage ou la compatibilité électrique. Le dépôt RT-880 de référence utilise un pilote ST7789 ; ce point reste à vérifier pour la variante utilisateur sans ouvrir la radio.
+
 ## Cible et précautions
 
 - Cible confirmée par le projet RT-880 étudié : Radtel RT-880 avec MCU AT32F423RCT7 (Cortex-M4).
@@ -37,7 +50,7 @@ Le fichier `src/driver/board_pins.h` documente notamment :
 - Console : USART6 sur PA11/PA12 via l'interface USB-UART.
 - Commutation antenne et alimentation RF : GPIO dédiés, dont PF0 et PC15/PB11.
 
-Ces affectations sont des informations de la base logicielle consultée, pas une validation physique de la variante exacte de la radio de l'utilisateur. Il faudra confirmer la révision PCB et les composants avant tout pilote ou test matériel.
+Ces affectations sont des informations de la base logicielle consultée, pas une validation physique de la variante exacte de la radio de l'utilisateur. La résolution d'écran annoncée (240 × 320) ne confirme pas à elle seule le contrôleur LCD ou les broches. Éviter toute hypothèse de brochage avant un éventuel test matériel.
 
 ## Compatibilité fonctionnelle préliminaire
 
@@ -47,10 +60,10 @@ Ces affectations sont des informations de la base logicielle consultée, pas une
 | Canaux et listes de scan | Déjà présent dans `modes/channels.*` et stockage | Adapter les fonctions WaveX au modèle de données RT-880 |
 | CTCSS/DCS, DTMF | Pilotes BK et logique RT-880 présents | Réutiliser les API RT-880 après tests |
 | Analyseur de spectre / scanner | Déjà présent dans `modes/analyser.*` et `modes/scanner.*` | Comparaison fonctionnelle, pas réécriture matérielle |
-| Écran / clavier | ST7789, LVGL et clavier RT-880 dédiés | Conserver ces pilotes et adapter l'interface |
+| Écran / clavier | Écran couleur 240 × 320 confirmé par l'utilisateur ; ST7789/LVGL dans le dépôt de référence, contrôleur exact à confirmer | Conserver l'architecture d'affichage RT-880 après vérification ; adapter l'interface |
 | Persistance | W25Q32 externe et stockage CRC dans le projet RT-880 | Ne pas réutiliser le format mémoire WaveX sans migration explicite |
-| GPS / APRS / satellites | GPS absent sur la variante utilisateur | À désactiver ou laisser hors périmètre |
-| Bluetooth / application PC WaveX | Présence matérielle non établie | Non confirmé ; ne pas promettre cette fonction |
+| GPS / APRS / satellites | Absents sur la variante utilisateur | À exclure du périmètre |
+| Bluetooth / application PC WaveX | Bluetooth absent sur la variante utilisateur | À exclure du périmètre |
 | Radio-to-radio TEXT / modem | Dépend du chemin audio et de capacités matérielles précises | À étudier séparément ; aucune compatibilité présumée |
 | Bootloader / mise à jour | Chaîne RT-880 spécifique documentée | Hors périmètre initial ; ne pas toucher au bootloader |
 
@@ -59,7 +72,7 @@ Ces affectations sont des informations de la base logicielle consultée, pas une
 1. **BSP RT-880** : démarrage, horloges, interruptions, GPIO, ADC, SPI/I2C/UART, LCD et clavier. À conserver spécifique au RT-880.
 2. **Drivers radio RT-880** : BK4819, SI4732, commutation RF/audio. À conserver comme couche matérielle de référence.
 3. **Services communs** : VFO, canaux, scanner, décodage de tonalités, listes et logique utilisateur. C'est ici que les idées WaveX peuvent être adaptées.
-4. **UI** : reprendre les fonctions et interactions WaveX progressivement dans l'architecture LVGL existante, sans importer directement les accès écran/clavier UV-32.
+4. **UI** : reprendre les fonctions et interactions WaveX progressivement dans l'architecture LVGL existante, en tenant compte de la résolution 240 × 320 et sans importer directement les accès écran/clavier UV-32.
 5. **Stockage** : définir une migration versionnée ; ne jamais écraser ou interpréter les données W25Q32 sans sauvegarde et format documenté.
 
 ## Blocage juridique avant réutilisation de code RT-880
@@ -69,11 +82,11 @@ Au moment de l'inspection, l'API GitHub indique `license: null` pour `fagci/rt88
 ## Prochain jalon technique
 
 Avant toute modification du code applicatif :
-1. Identifier précisément la révision PCB de la RT-880 utilisateur et confirmer les composants/pins.
+1. Continuer l'analyse à partir des informations accessibles sans démontage ; ne pas demander à l'utilisateur d'ouvrir la radio.
 2. Obtenir une clarification de licence pour le dépôt RT-880 de référence.
 3. Construire une cible de compilation RT-880 séparée, avec startup, linker, HAL et drivers dédiés ; ne pas modifier la cible UV-32 existante.
 4. Faire compiler une image de test sans procédure de flash intégrée, puis valider les tailles ELF/map et les vecteurs hors radio.
-5. N'envisager des essais matériels qu'avec une sauvegarde/restauration stock vérifiée et une procédure de récupération adaptée.
+5. N'envisager des essais matériels qu'avec une sauvegarde/restauration stock vérifiée et une procédure de récupération adaptée. Aucun flash n'est prévu à ce stade.
 
 ## Sources consultées
 
