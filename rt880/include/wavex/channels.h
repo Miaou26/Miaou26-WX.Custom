@@ -30,6 +30,7 @@ bool wavex_channels_update(wavex_channels_t *channels,
                            const char *name,
                            uint32_t frequency_hz,
                            uint32_t step_hz);
+bool wavex_channels_delete(wavex_channels_t *channels, size_t index);
 bool wavex_channels_select(wavex_channels_t *channels, size_t index);
 bool wavex_channels_next(wavex_channels_t *channels);
 bool wavex_channels_previous(wavex_channels_t *channels);
