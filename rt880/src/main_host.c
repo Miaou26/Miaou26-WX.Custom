@@ -1,7 +1,11 @@
 #include "wavex/menu.h"
 #include "wavex/radio.h"
 
+#include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define RT880_MIN_FREQUENCY_HZ 400000000U
 #define RT880_MAX_FREQUENCY_HZ 480000000U
@@ -54,11 +58,176 @@ static void print_radio(const host_app_t *app)
                item != NULL ? item->label : "(vide)");
         puts("n/p: naviguer | s: ouvrir/valider | b: retour");
     } else if (view.screen == WAVEX_RADIO_SCREEN_VFO) {
-        puts("u/d: accord +/- | c: canaux | m: menu | q: quitter");
+        puts("u/d: accord +/- | c: canaux | e: gerer memoires | m: menu | q: quitter");
     } else {
-        puts("n/p: canal suivant/precedent | v: VFO | m: menu | q: quitter");
+        puts("n/p: canal suivant/precedent | e: gerer memoires | v: VFO | m: menu | q: quitter");
     }
     puts("==================================");
+}
+
+static char *next_field(char **cursor)
+{
+    char *field;
+    char *separator;
+
+    if (cursor == NULL || *cursor == NULL) {
+        return NULL;
+    }
+    field = *cursor;
+    separator = strchr(field, '|');
+    if (separator != NULL) {
+        *separator = '\0';
+        *cursor = separator + 1;
+    } else {
+        *cursor = NULL;
+    }
+    return field;
+}
+
+static int parse_index(const char *text, size_t *index)
+{
+    char *end;
+    unsigned long value;
+
+    if (text == NULL || index == NULL || *text == '\0') {
+        return 0;
+    }
+    errno = 0;
+    value = strtoul(text, &end, 10);
+    if (errno != 0 || *end != '\0' || value == 0UL ||
+        value > WAVEX_CHANNEL_MAX_COUNT) {
+        return 0;
+    }
+    *index = (size_t)(value - 1UL);
+    return 1;
+}
+
+static int parse_frequency(const char *text, uint32_t *frequency_hz)
+{
+    char *end;
+    double mhz;
+    double hz;
+
+    if (text == NULL || frequency_hz == NULL || *text == '\0') {
+        return 0;
+    }
+    errno = 0;
+    mhz = strtod(text, &end);
+    if (errno != 0 || *end != '\0' || mhz < 400.0 || mhz > 480.0) {
+        return 0;
+    }
+    hz = mhz * 1000000.0 + 0.5;
+    *frequency_hz = (uint32_t)hz;
+    return 1;
+}
+
+static int parse_step(const char *text, uint32_t *step_hz)
+{
+    char *end;
+    unsigned long value;
+
+    if (text == NULL || step_hz == NULL || *text == '\0') {
+        return 0;
+    }
+    errno = 0;
+    value = strtoul(text, &end, 10);
+    if (errno != 0 || *end != '\0' || value == 0UL ||
+        value > UINT32_MAX) {
+        return 0;
+    }
+    *step_hz = (uint32_t)value;
+    return 1;
+}
+
+static void print_channels(const wavex_radio_t *radio)
+{
+    size_t i;
+
+    puts("\n--- Gestion des mémoires ---");
+    if (radio->channels.count == 0U) {
+        puts("(aucun canal)");
+    }
+    for (i = 0U; i < radio->channels.count; ++i) {
+        const wavex_channel_t *channel =
+            wavex_channels_get(&radio->channels, i);
+        printf("%c %2u. %-15s ", i == radio->channels.selected_index ? '*' : ' ',
+               (unsigned int)(i + 1U), channel->name);
+        print_frequency(channel->frequency_hz);
+        printf("  pas %u Hz\n", (unsigned int)channel->step_hz);
+    }
+    puts("Commandes: a|nom|MHz|pasHz  u|no|nom|MHz|pasHz");
+    puts("           d|no  s|no  q (quitter)");
+}
+
+static void manage_channels(host_app_t *app)
+{
+    char line[128];
+
+    for (;;) {
+        char *cursor;
+        char *command;
+
+        print_channels(&app->radio);
+        fputs("memoires> ", stdout);
+        if (fgets(line, sizeof(line), stdin) == NULL) {
+            return;
+        }
+        line[strcspn(line, "\r\n")] = '\0';
+        cursor = line;
+        command = next_field(&cursor);
+        if (command == NULL || command[0] == '\0') {
+            continue;
+        }
+        if (strcmp(command, "q") == 0) {
+            return;
+        }
+        if (strcmp(command, "a") == 0 || strcmp(command, "u") == 0) {
+            size_t index = 0U;
+            char *name;
+            char *frequency_text;
+            char *step_text;
+            uint32_t frequency_hz;
+            uint32_t step_hz;
+            int valid = 1;
+
+            if (strcmp(command, "u") == 0) {
+                char *index_text = next_field(&cursor);
+                valid = parse_index(index_text, &index);
+            }
+            name = next_field(&cursor);
+            frequency_text = next_field(&cursor);
+            step_text = next_field(&cursor);
+            if (name == NULL || frequency_text == NULL || step_text == NULL ||
+                cursor != NULL || name[0] == '\0' ||
+                !parse_frequency(frequency_text, &frequency_hz) ||
+                !parse_step(step_text, &step_hz)) {
+                valid = 0;
+            }
+            if (valid && strcmp(command, "a") == 0) {
+                valid = wavex_radio_channel_add(&app->radio, name,
+                                                frequency_hz, step_hz);
+            } else if (valid) {
+                valid = wavex_radio_channel_update(&app->radio, index, name,
+                                                   frequency_hz, step_hz);
+            }
+            puts(valid ? "Canal enregistré." :
+                         "Erreur: commande, nom, fréquence, pas ou index invalide.");
+        } else if (strcmp(command, "d") == 0 ||
+                   strcmp(command, "s") == 0) {
+            size_t index;
+            if (cursor == NULL || !parse_index(cursor, &index)) {
+                puts("Index invalide (utiliser un numéro de 1 à 32).");
+            } else if (command[0] == 'd') {
+                puts(wavex_radio_channel_delete(&app->radio, index) ?
+                     "Canal supprimé." : "Suppression impossible.");
+            } else {
+                puts(wavex_radio_channel_select(&app->radio, index) ?
+                     "Canal sélectionné." : "Sélection impossible.");
+            }
+        } else {
+            puts("Commande inconnue.");
+        }
+    }
 }
 
 static void apply_menu_action(host_app_t *app, wavex_menu_action_t action)
@@ -103,7 +272,7 @@ static int initialize(host_app_t *app)
 
     (void)wavex_radio_channel_add(&app->radio, "Canal 1", 433500000U, 12500U);
     (void)wavex_radio_channel_add(&app->radio, "Canal 2", 446006250U, 12500U);
-    (void)wavex_radio_channel_add(&app->radio, "Canal 3",  446093750U, 12500U);
+    (void)wavex_radio_channel_add(&app->radio, "Canal 3", 446093750U, 12500U);
     (void)wavex_radio_channel_select(&app->radio, 0U);
 
     menu_items = wavex_menu_default_items(&menu_count);
@@ -165,6 +334,9 @@ int main(void)
                 break;
             case 'c':
                 wavex_radio_show_screen(&app.radio, WAVEX_RADIO_SCREEN_CHANNELS);
+                break;
+            case 'e':
+                manage_channels(&app);
                 break;
             case 'v':
                 wavex_radio_show_screen(&app.radio, WAVEX_RADIO_SCREEN_VFO);
