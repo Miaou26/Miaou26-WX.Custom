@@ -87,11 +87,16 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     bool ok = true;
 
     if (path == NULL || path[0] == '\0' || !valid_config(config) ||
-        strlen(path) + 5U >= sizeof(temporary)) {
+        strlen(path) + 9U >= sizeof(temporary)) {
         return false;
     }
     (void)snprintf(temporary, sizeof(temporary), "%s.tmp", path);
-    (void)snprintf(backup, sizeof(backup), "%s.bak", path);
+    /*
+     * Keep any existing .bak intact. This temporary rollback name is only
+     * used while emulating replacement on C libraries where rename()
+     * cannot replace an existing destination.
+     */
+    (void)snprintf(backup, sizeof(backup), "%s.bak.tmp", path);
     file = fopen(temporary, "w");
     if (file == NULL) {
         return false;
@@ -122,13 +127,18 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
         return true;
     }
 
-    /* Some C libraries do not replace an existing destination with rename(). */
+    /*
+     * Some C libraries do not replace an existing destination with rename().
+     * Move the old file aside first, then restore it if installing the new
+     * file fails. Never delete the persistent .bak file as part of this path.
+     */
     (void)remove(backup);
     if (rename(path, backup) != 0) {
         (void)remove(temporary);
         return false;
     }
     if (rename(temporary, path) != 0) {
+        /* If restoration also fails, leave the rollback file available. */
         (void)rename(backup, path);
         (void)remove(temporary);
         return false;
