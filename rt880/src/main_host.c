@@ -113,7 +113,7 @@ static int parse_frequency(const char *text, uint32_t *frequency_hz)
     }
     errno = 0;
     mhz = strtod(text, &end);
-    if (errno != 0 || *end != '\0' || mhz < 400.0 || mhz > 480.0) {
+    if (errno != 0 || *end != '\0' || !(mhz >= 400.0 && mhz <= 480.0)) {
         return 0;
     }
     hz = mhz * 1000000.0 + 0.5;
