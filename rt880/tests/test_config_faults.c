@@ -3,15 +3,16 @@
 
 #include <assert.h>
 #include <stdio.h>
-#include <string.h>
 
 static unsigned int rename_calls;
-static unsigned int fail_rename_call;
+static unsigned int fail_rename_call_a;
+static unsigned int fail_rename_call_b;
 
 static int fault_rename(const char *old_path, const char *new_path)
 {
     ++rename_calls;
-    if (rename_calls == fail_rename_call) {
+    if (rename_calls == fail_rename_call_a ||
+        rename_calls == fail_rename_call_b) {
         return -1;
     }
     return rename(old_path, new_path);
@@ -49,12 +50,26 @@ static void seed_three_generations(const char *path)
     save_brightness(path, 8U);
 }
 
+typedef struct {
+    unsigned int fail_a;
+    unsigned int fail_b;
+    unsigned int expected_brightness;
+} rename_fault_case_t;
+
 int main(void)
 {
     const char *path = "wavex_config_fault_test.cfg";
-    unsigned int failure;
+    static const rename_fault_case_t cases[] = {
+        {1U, 0U, 8U}, /* Cannot rotate the older backup. */
+        {2U, 0U, 8U}, /* Primary move fails; backup rollback succeeds. */
+        {2U, 3U, 8U}, /* Primary move and backup rollback both fail. */
+        {3U, 0U, 8U}, /* New primary install fails; both restores succeed. */
+        {3U, 4U, 7U}, /* Primary restore fails; older backup is retained. */
+        {3U, 5U, 8U}  /* Backup restore fails; restored primary is retained. */
+    };
+    size_t i;
 
-    for (failure = 1U; failure <= 5U; ++failure) {
+    for (i = 0U; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         wavex_config_t attempted;
         wavex_config_t recovered;
         wavex_config_file_ops_t ops;
@@ -66,23 +81,19 @@ int main(void)
         wavex_config_defaults(&attempted);
         attempted.brightness = 9U;
         rename_calls = 0U;
-        fail_rename_call = failure;
+        fail_rename_call_a = cases[i].fail_a;
+        fail_rename_call_b = cases[i].fail_b;
         ops.remove_fn = remove;
         ops.rename_fn = fault_rename;
         wavex_config_test_set_file_ops(&ops);
 
         assert(!wavex_config_save(path, &attempted));
-        assert(rename_calls >= failure);
+        assert(rename_calls >= cases[i].fail_a);
 
         wavex_config_test_set_file_ops(NULL);
         wavex_config_defaults(&recovered);
         assert(wavex_config_load(path, &recovered));
-        if (failure == 4U) {
-            /* The first rollback rename failed; the prior backup survives. */
-            assert(recovered.brightness == 7U);
-        } else {
-            assert(recovered.brightness == 8U);
-        }
+        assert(recovered.brightness == cases[i].expected_brightness);
     }
 
     wavex_config_test_set_file_ops(NULL);
