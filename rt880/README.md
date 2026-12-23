@@ -10,6 +10,7 @@ This directory is an independent starting point for the RT-880 target. It does n
 - A bounded storage facade over the HAL callbacks, with key validation, 4 KiB value limits, defensive read-length checks, and mock-backed tests.
 - Deterministic host HAL stub and mock-based interface tests.
 - Native desktop executable and host-side unit tests.
+- Software frequency support for VHF 136–174 MHz and UHF 400–480 MHz; channel memories and VFO tuning are constrained to those two segments.
 - No MCU assumptions, register access, physical peripheral driver, bootloader code, or firmware image.
 
 The host program is a development harness only. It is not firmware and cannot be flashed to a radio. The HAL is an interface contract, not evidence that the RT-880 hardware is identified or supported.
@@ -35,7 +36,7 @@ GitHub Actions runs the RT-880 CMake build and CTest suite with both GCC and Cla
 - Menu actions include VFO, channels, memory management, simulated scan, brightness, and theme.
 - Brightness and theme are software settings only. Configuration is loaded from the HAL key/value store first, then from `wavex_rt880.cfg`; saves try the HAL store first and fall back to the desktop file. The host stub reports HAL storage as unsupported, so the file remains the effective persistence on desktop; neither path implies radio flash/EEPROM access.
 - Diagnostics are a 64-entry RAM ring buffer, cleared at launch; they are not persistent audit storage.
-- Memory manager commands: `a|Name|433.500000|12500`, `u|2|Name modifie|446.006250|12500`, `d|2`, `s|2`, `q`. Frequency is MHz (400–480); step is Hz; names are limited to 15 characters.
+- Memory manager commands: `a|Name|433.500000|12500`, `u|2|Name modifie|446.006250|12500`, `d|2`, `s|2`, `q`. Frequency is MHz (136–174 or 400–480); step is Hz; names are limited to 15 characters. The VFO stops at each segment edge and does not tune through the inter-band gap.
 
 ## HAL contract
 
