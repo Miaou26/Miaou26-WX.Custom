@@ -29,6 +29,7 @@ int main(void)
     config.dark_theme = true;
     assert(wavex_channels_add(&config.channels, "Relais", 446006250U, 12500U));
     assert(wavex_channels_add(&config.channels, "Simplex", 433500000U, 6250U));
+    assert(wavex_channels_add(&config.channels, "VHF local", 145500000U, 12500U));
     assert(wavex_channels_select(&config.channels, 1U));
     assert(wavex_config_save(path, &config));
 
@@ -36,10 +37,11 @@ int main(void)
     assert(wavex_config_load(path, &loaded));
     assert(loaded.brightness == 9U);
     assert(loaded.dark_theme);
-    assert(loaded.channels.count == 2U);
+    assert(loaded.channels.count == 3U);
     assert(loaded.channels.selected_index == 1U);
     assert(strcmp(loaded.channels.items[0].name, "Relais") == 0);
     assert(loaded.channels.items[1].frequency_hz == 433500000U);
+    assert(loaded.channels.items[2].frequency_hz == 145500000U);
 
     config.brightness = 8U;
     assert(wavex_config_save(path, &config));
@@ -57,6 +59,8 @@ int main(void)
     write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7\ntheme=0\nselected=2\n");
     assert(!wavex_config_load(bad_path, &loaded));
     write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7\ntheme=0\nselected=0\nchannel=Broken|399000000|12500\n");
+    assert(!wavex_config_load(bad_path, &loaded));
+    write_text(bad_path, "WAVEX_RT880_CONFIG 1\\nbrightness=7\\ntheme=0\\nselected=0\\nchannel=Gap|200000000|12500\\n");
     assert(!wavex_config_load(bad_path, &loaded));
     assert(!wavex_config_save("missing-directory/config.cfg", &config));
 
