@@ -1,5 +1,7 @@
 #include "wavex/config.h"
 #include "wavex/diagnostics.h"
+#include "wavex/hal.h"
+#include "wavex/hal_host.h"
 #include "wavex/menu.h"
 #include "wavex/radio.h"
 
@@ -17,6 +19,8 @@
 
 typedef struct {
     wavex_radio_t radio;
+    wavex_hal_t hal;
+    wavex_hal_host_context_t hal_host;
     wavex_diagnostics_t diagnostics;
     wavex_menu_state_t menu;
     int menu_open;
@@ -80,13 +84,18 @@ static void print_frequency(uint32_t frequency_hz)
            (unsigned int)(frequency_hz % 1000000U));
 }
 
-static void print_radio(const host_app_t *app)
+static void print_radio(host_app_t *app)
 {
     wavex_radio_view_t view;
 
     if (!wavex_radio_get_view(&app->radio, &view)) {
         puts("Radio state unavailable.");
         return;
+    }
+
+    if (!app->hal.display_present(app->hal.context, &view, app->brightness,
+                                  app->dark_theme != 0)) {
+        puts("HAL display callback failed.");
     }
 
     puts("\n========== WaveX RT-880 ==========");
@@ -426,6 +435,11 @@ static int initialize(host_app_t *app)
         return 0;
     }
 
+    wavex_hal_host_init(&app->hal, &app->hal_host);
+    if (!wavex_hal_validate(&app->hal) || !wavex_hal_start(&app->hal)) {
+        return 0;
+    }
+
     wavex_diagnostics_init(&app->diagnostics);
     wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_STARTUP, 0);
     load_config_into_app(app);
@@ -434,6 +448,23 @@ static int initialize(host_app_t *app)
     app->menu_open = 0;
     app->scan_simulated = 0;
     return 1;
+}
+
+static int read_host_input(host_app_t *app)
+{
+    wavex_hal_input_event_t event;
+
+    if (app->hal.input_read(app->hal.context, &event)) {
+        switch (event.code) {
+        case WAVEX_HAL_INPUT_UP: return 'u';
+        case WAVEX_HAL_INPUT_DOWN: return 'd';
+        case WAVEX_HAL_INPUT_SELECT: return 's';
+        case WAVEX_HAL_INPUT_BACK: return 'b';
+        case WAVEX_HAL_INPUT_NONE:
+        default: break;
+        }
+    }
+    return getchar();
 }
 
 int main(void)
@@ -449,7 +480,7 @@ int main(void)
     }
 
     print_radio(&app);
-    while ((character = getchar()) != EOF) {
+    while ((character = read_host_input(&app)) != EOF) {
         if (character == '\n' || character == '\r') {
             continue;
         }
@@ -539,8 +570,10 @@ int main(void)
     } else {
         wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_ERROR, WAVEX_EVENT_CONFIG_SAVE_FAILED, -1);
         fprintf(stderr, "Impossible de sauvegarder %s.\n", RT880_CONFIG_PATH);
+        wavex_hal_stop(&app.hal);
         return 1;
     }
+    wavex_hal_stop(&app.hal);
     puts("WaveX RT-880 host harness closed.");
     return 0;
 }
