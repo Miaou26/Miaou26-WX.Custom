@@ -138,6 +138,12 @@ int main(void)
         brightness[11] = '9';
     }
 
+    /* A truncated serialized value without its final newline is invalid. */
+    --memory.length;
+    assert(!wavex_config_load_storage(&storage, &loaded));
+    assert(loaded.brightness == 9U);
+    ++memory.length;
+
     memory.value[0] = 'X';
     assert(!wavex_config_load_storage(&storage, &loaded));
     assert(loaded.brightness == 9U);
