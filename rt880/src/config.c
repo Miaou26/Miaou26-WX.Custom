@@ -327,7 +327,8 @@ bool wavex_config_load_storage(const wavex_storage_t *storage,
             *newline = '\0';
             cursor = newline + 1;
         } else {
-            cursor += strlen(cursor);
+            /* The serializer always terminates every record with a newline. */
+            return false;
         }
         line_length = strlen(line);
         if (line_length > 0U && line[line_length - 1U] == '\r')
