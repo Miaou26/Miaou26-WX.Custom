@@ -81,6 +81,31 @@ bool wavex_radio_channel_update(wavex_radio_t *radio, size_t index,
     return true;
 }
 
+bool wavex_radio_channel_delete(wavex_radio_t *radio, size_t index)
+{
+    size_t previous_selected;
+
+    if (radio == 0 || index >= radio->channels.count) {
+        return false;
+    }
+
+    previous_selected = radio->channels.selected_index;
+    if (!wavex_channels_delete(&radio->channels, index)) {
+        return false;
+    }
+
+    if (radio->channels.count > 0U &&
+        (index == previous_selected || index < previous_selected)) {
+        const wavex_channel_t *channel =
+            wavex_channels_current(&radio->channels);
+        if (channel != 0) {
+            (void)wavex_vfo_set_frequency(&radio->vfo, channel->frequency_hz);
+            (void)wavex_vfo_set_step(&radio->vfo, channel->step_hz);
+        }
+    }
+    return true;
+}
+
 bool wavex_radio_channel_select(wavex_radio_t *radio, size_t index)
 {
     const wavex_channel_t *channel;
