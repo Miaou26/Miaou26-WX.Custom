@@ -1,4 +1,5 @@
 #include "wavex/radio.h"
+#include "wavex/bands.h"
 
 void wavex_radio_show_screen(wavex_radio_t *radio, wavex_radio_screen_t screen)
 {
@@ -52,7 +53,8 @@ static bool channel_frequency_valid(const wavex_radio_t *radio,
 {
     return radio != 0 &&
            frequency_hz >= radio->vfo.minimum_hz &&
-           frequency_hz <= radio->vfo.maximum_hz;
+           frequency_hz <= radio->vfo.maximum_hz &&
+           wavex_frequency_is_supported(frequency_hz);
 }
 
 bool wavex_radio_channel_add(wavex_radio_t *radio, const char *name,
