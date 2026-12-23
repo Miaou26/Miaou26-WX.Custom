@@ -9,7 +9,7 @@ int main(void)
     wavex_radio_t radio;
     wavex_radio_view_t view;
 
-    assert(wavex_radio_init(&radio, 400000000U, 480000000U,
+    assert(wavex_radio_init(&radio, 136000000U, 480000000U,
                             430000000U, 12500U));
     assert(wavex_radio_get_view(&radio, &view));
     assert(view.screen == WAVEX_RADIO_SCREEN_VFO);
@@ -22,6 +22,10 @@ int main(void)
                                    446006250U, 6250U));
     assert(!wavex_radio_channel_add(&radio, "Hors bande",
                                     399999999U, 12500U));
+    assert(wavex_radio_channel_add(&radio, "VHF",
+                                   145500000U, 12500U));
+    assert(!wavex_radio_channel_add(&radio, "Inter-bande",
+                                    200000000U, 12500U));
     assert(wavex_radio_channel_select(&radio, 0U));
     assert(wavex_radio_get_view(&radio, &view));
     assert(view.has_selected_channel);
