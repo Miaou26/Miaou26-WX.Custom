@@ -1,4 +1,5 @@
 #include "wavex/config.h"
+#include "wavex/diagnostics.h"
 #include "wavex/menu.h"
 #include "wavex/radio.h"
 
@@ -16,12 +17,62 @@
 
 typedef struct {
     wavex_radio_t radio;
+    wavex_diagnostics_t diagnostics;
     wavex_menu_state_t menu;
     int menu_open;
     int scan_simulated;
     unsigned int brightness;
     int dark_theme;
 } host_app_t;
+
+
+static const char *log_level_name(wavex_log_level_t level)
+{
+    switch (level) {
+    case WAVEX_LOG_WARNING: return "WARN";
+    case WAVEX_LOG_ERROR: return "ERROR";
+    case WAVEX_LOG_INFO:
+    default: return "INFO";
+    }
+}
+
+static const char *event_name(wavex_event_code_t code)
+{
+    switch (code) {
+    case WAVEX_EVENT_STARTUP: return "startup";
+    case WAVEX_EVENT_CONFIG_LOADED: return "config-loaded";
+    case WAVEX_EVENT_CONFIG_DEFAULTS: return "config-defaults";
+    case WAVEX_EVENT_CONFIG_SAVED: return "config-saved";
+    case WAVEX_EVENT_CONFIG_SAVE_FAILED: return "config-save-failed";
+    case WAVEX_EVENT_VFO_TUNED: return "vfo-tuned";
+    case WAVEX_EVENT_CHANNEL_ADDED: return "channel-added";
+    case WAVEX_EVENT_CHANNEL_UPDATED: return "channel-updated";
+    case WAVEX_EVENT_CHANNEL_DELETED: return "channel-deleted";
+    case WAVEX_EVENT_CHANNEL_SELECTED: return "channel-selected";
+    case WAVEX_EVENT_MENU_ACTION: return "menu-action";
+    case WAVEX_EVENT_SCAN_TOGGLED: return "scan-toggled";
+    case WAVEX_EVENT_DISPLAY_CHANGED: return "display-changed";
+    default: return "unknown";
+    }
+}
+
+static void show_diagnostics(const wavex_diagnostics_t *diagnostics)
+{
+    size_t i;
+    size_t count = wavex_diagnostics_count(diagnostics);
+    wavex_log_entry_t entry;
+
+    printf("\n--- Journal diagnostique (%u/%u) ---\n",
+           (unsigned int)count, (unsigned int)WAVEX_DIAGNOSTICS_CAPACITY);
+    for (i = 0U; i < count; ++i) {
+        if (wavex_diagnostics_get(diagnostics, i, &entry)) {
+            printf("#%lu %-5s %-20s valeur=%ld\n",
+                   (unsigned long)entry.sequence, log_level_name(entry.level),
+                   event_name(entry.code), (long)entry.value);
+        }
+    }
+    puts("------------------------------------");
+}
 
 static void print_frequency(uint32_t frequency_hz)
 {
@@ -212,9 +263,11 @@ static void manage_channels(host_app_t *app)
             if (valid && strcmp(command, "a") == 0) {
                 valid = wavex_radio_channel_add(&app->radio, name,
                                                 frequency_hz, step_hz);
+                if (valid) wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CHANNEL_ADDED, (int32_t)app->radio.channels.count);
             } else if (valid) {
                 valid = wavex_radio_channel_update(&app->radio, index, name,
                                                    frequency_hz, step_hz);
+                if (valid) wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CHANNEL_UPDATED, (int32_t)(index + 1U));
             }
             puts(valid ? "Canal enregistré." :
                          "Erreur: commande, nom, fréquence, pas ou index invalide.");
@@ -224,11 +277,15 @@ static void manage_channels(host_app_t *app)
             if (cursor == NULL || !parse_index(cursor, &index)) {
                 puts("Index invalide (utiliser un numéro de 1 à 32).");
             } else if (command[0] == 'd') {
-                puts(wavex_radio_channel_delete(&app->radio, index) ?
-                     "Canal supprimé." : "Suppression impossible.");
+                if (wavex_radio_channel_delete(&app->radio, index)) {
+                    puts("Canal supprimé.");
+                    wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CHANNEL_DELETED, (int32_t)(index + 1U));
+                } else { puts("Suppression impossible."); }
             } else {
-                puts(wavex_radio_channel_select(&app->radio, index) ?
-                     "Canal sélectionné." : "Sélection impossible.");
+                if (wavex_radio_channel_select(&app->radio, index)) {
+                    puts("Canal sélectionné.");
+                    wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CHANNEL_SELECTED, (int32_t)(index + 1U));
+                } else { puts("Sélection impossible."); }
             }
         } else {
             puts("Commande inconnue.");
@@ -267,12 +324,16 @@ static void set_brightness(host_app_t *app)
         return;
     }
     app->brightness = (unsigned int)value;
+    wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_DISPLAY_CHANGED, (int32_t)app->brightness);
     printf("Luminosite reglee a %u/10 (simulation logicielle).\n",
            app->brightness);
 }
 
 static void apply_menu_action(host_app_t *app, wavex_menu_action_t action)
 {
+    if (action != WAVEX_MENU_ACTION_NONE) {
+        wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_MENU_ACTION, (int32_t)action);
+    }
     switch (action) {
     case WAVEX_MENU_ACTION_OPEN_VFO:
         app->scan_simulated = 0;
@@ -287,12 +348,14 @@ static void apply_menu_action(host_app_t *app, wavex_menu_action_t action)
         break;
     case WAVEX_MENU_ACTION_START_SCAN:
         app->scan_simulated = !app->scan_simulated;
+        wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_SCAN_TOGGLED, app->scan_simulated);
         break;
     case WAVEX_MENU_ACTION_SET_BRIGHTNESS:
         set_brightness(app);
         break;
     case WAVEX_MENU_ACTION_SET_THEME:
         app->dark_theme = !app->dark_theme;
+        wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_DISPLAY_CHANGED, app->dark_theme ? 1 : 0);
         printf("Theme %s active (simulation logicielle).\n",
                app->dark_theme ? "sombre" : "clair");
         break;
@@ -319,6 +382,7 @@ static void load_config_into_app(host_app_t *app)
         (void)wavex_radio_channel_select(&app->radio, 0U);
         app->brightness = WAVEX_CONFIG_DEFAULT_BRIGHTNESS;
         app->dark_theme = 0;
+        wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_WARNING, WAVEX_EVENT_CONFIG_DEFAULTS, 0);
         return;
     }
 
@@ -337,6 +401,7 @@ static void load_config_into_app(host_app_t *app)
                                          config.channels.selected_index);
     }
     printf("Configuration chargee depuis %s.\n", RT880_CONFIG_PATH);
+    wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CONFIG_LOADED, (int32_t)config.channels.count);
 }
 
 static int save_app_config(const host_app_t *app)
@@ -366,6 +431,8 @@ static int initialize(host_app_t *app)
     wavex_menu_init(&app->menu, menu_items, menu_count);
     app->menu_open = 0;
     app->scan_simulated = 0;
+    wavex_diagnostics_init(&app->diagnostics);
+    wavex_diagnostics_record(&app->diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_STARTUP, 0);
     return 1;
 }
 
@@ -424,11 +491,14 @@ int main(void)
             case 'm':
                 app.menu_open = 1;
                 break;
+            case 'l':
+                show_diagnostics(&app.diagnostics);
+                break;
             case 'u':
-                (void)wavex_radio_tune_up(&app.radio);
+                if (wavex_radio_tune_up(&app.radio)) wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_VFO_TUNED, 1);
                 break;
             case 'd':
-                (void)wavex_radio_tune_down(&app.radio);
+                if (wavex_radio_tune_down(&app.radio)) wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_VFO_TUNED, -1);
                 break;
             case 'c':
                 wavex_radio_show_screen(&app.radio, WAVEX_RADIO_SCREEN_CHANNELS);
@@ -462,8 +532,10 @@ int main(void)
     }
 
     if (save_app_config(&app)) {
+        wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CONFIG_SAVED, (int32_t)app.radio.channels.count);
         printf("Configuration sauvegardee dans %s.\n", RT880_CONFIG_PATH);
     } else {
+        wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_ERROR, WAVEX_EVENT_CONFIG_SAVE_FAILED, -1);
         fprintf(stderr, "Impossible de sauvegarder %s.\n", RT880_CONFIG_PATH);
         return 1;
     }
