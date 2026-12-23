@@ -41,6 +41,11 @@ int main(void)
     assert(strcmp(loaded.channels.items[0].name, "Relais") == 0);
     assert(loaded.channels.items[1].frequency_hz == 433500000U);
 
+    config.brightness = 8U;
+    assert(wavex_config_save(path, &config));
+    assert(wavex_config_load(path, &loaded));
+    assert(loaded.brightness == 8U);
+
     unchanged = loaded;
     write_text(bad_path, "WAVEX_RT880_CONFIG 99\nbrightness=7\ntheme=0\nselected=0\n");
     assert(!wavex_config_load(bad_path, &loaded));
