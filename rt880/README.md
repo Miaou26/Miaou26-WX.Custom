@@ -42,7 +42,7 @@ The HAL intentionally has **no transmit, PTT, RF power, or modulation API**. Rad
 
 ## Host HAL integration
 
-The host harness maps HAL input events to the existing controls: UP/DOWN to VFO tuning, SELECT to menu selection, and BACK to menu/back navigation. The console remains available when the stub has no event. The display callback receives the current radio view plus brightness and theme on every refresh. The host stub only captures these values in RAM; it does not draw pixels. The HAL storage callbacks are not wired to the configuration file, which remains a host-only persistence mechanism.
+The host harness maps HAL input events to existing controls contextually: UP/DOWN tune the VFO on the VFO screen and navigate lists/menus elsewhere; SELECT opens the menu or activates the current menu item; BACK returns to the previous screen/menu level. The console remains available when the stub has no event. The display callback receives the current radio view plus brightness and theme on every refresh. The host stub only captures these values in RAM; it does not draw pixels. The HAL storage callbacks are not wired to the configuration file, which remains a host-only persistence mechanism.
 
 ## Safety and integration policy
 
