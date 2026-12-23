@@ -329,6 +329,8 @@ static int initialize(host_app_t *app)
 int main(void)
 {
     host_app_t app = {0};
+    size_t menu_count;
+    const wavex_menu_item_t *menu_items;
     int character;
 
     if (!initialize(&app)) {
