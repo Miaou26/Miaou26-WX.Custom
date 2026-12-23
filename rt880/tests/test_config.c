@@ -77,6 +77,26 @@ int main(void)
     assert(!wavex_config_load(bad_path, &loaded));
     write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7\ntheme=0\nselected=0\nchannel=Gap|200000000|12500\n");
     assert(!wavex_config_load(bad_path, &loaded));
+
+    /* A syntactically plausible final record without its newline is truncated. */
+    write_text(bad_path, "WAVEX_RT880_CONFIG 1\\nbrightness=7\\ntheme=0\\nselected=0");
+    assert(!wavex_config_load(bad_path, &loaded));
+    assert(loaded.brightness == unchanged.brightness);
+
+    /* A record longer than the fixed input buffer must not be partially parsed. */
+    {
+        char long_name[181];
+        char long_config[320];
+        memset(long_name, 'A', sizeof(long_name) - 1U);
+        long_name[sizeof(long_name) - 1U] = '\\0';
+        assert(snprintf(long_config, sizeof(long_config),
+                        "WAVEX_RT880_CONFIG 1\\nbrightness=7\\ntheme=0\\nselected=0\\nchannel=%s|446006250|12500\\n",
+                        long_name) > 0);
+        write_text(bad_path, long_config);
+        assert(!wavex_config_load(bad_path, &loaded));
+        assert(loaded.brightness == unchanged.brightness);
+    }
+
     assert(!wavex_config_save("missing-directory/config.cfg", &config));
 
     (void)remove(path);
