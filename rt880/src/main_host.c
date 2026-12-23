@@ -1,3 +1,4 @@
+#include "wavex/config.h"
 #include "wavex/menu.h"
 #include "wavex/radio.h"
 
@@ -11,6 +12,7 @@
 #define RT880_MAX_FREQUENCY_HZ 480000000U
 #define RT880_INITIAL_FREQUENCY_HZ 433500000U
 #define RT880_DEFAULT_STEP_HZ 12500U
+#define RT880_CONFIG_PATH "wavex_rt880.cfg"
 
 typedef struct {
     wavex_radio_t radio;
@@ -303,6 +305,51 @@ static void apply_menu_action(host_app_t *app, wavex_menu_action_t action)
     }
 }
 
+static void load_config_into_app(host_app_t *app)
+{
+    wavex_config_t config;
+    size_t i;
+
+    wavex_config_defaults(&config);
+    if (!wavex_config_load(RT880_CONFIG_PATH, &config)) {
+        puts("Configuration absente ou invalide; utilisation des valeurs de demonstration.");
+        (void)wavex_radio_channel_add(&app->radio, "Canal 1", 433500000U, 12500U);
+        (void)wavex_radio_channel_add(&app->radio, "Canal 2", 446006250U, 12500U);
+        (void)wavex_radio_channel_add(&app->radio, "Canal 3", 446093750U, 12500U);
+        (void)wavex_radio_channel_select(&app->radio, 0U);
+        app->brightness = WAVEX_CONFIG_DEFAULT_BRIGHTNESS;
+        app->dark_theme = 0;
+        return;
+    }
+
+    app->brightness = config.brightness;
+    app->dark_theme = config.dark_theme ? 1 : 0;
+    for (i = 0U; i < config.channels.count; ++i) {
+        const wavex_channel_t *channel = &config.channels.items[i];
+        if (!wavex_radio_channel_add(&app->radio, channel->name,
+                                     channel->frequency_hz, channel->step_hz)) {
+            puts("Une memoire de configuration n'a pas pu etre appliquee.");
+            return;
+        }
+    }
+    if (config.channels.count > 0U) {
+        (void)wavex_radio_channel_select(&app->radio,
+                                         config.channels.selected_index);
+    }
+    printf("Configuration chargee depuis %s.\n", RT880_CONFIG_PATH);
+}
+
+static int save_app_config(const host_app_t *app)
+{
+    wavex_config_t config;
+
+    wavex_config_defaults(&config);
+    config.brightness = app->brightness;
+    config.dark_theme = app->dark_theme != 0;
+    config.channels = app->radio.channels;
+    return wavex_config_save(RT880_CONFIG_PATH, &config);
+}
+
 static int initialize(host_app_t *app)
 {
     size_t menu_count;
@@ -314,17 +361,11 @@ static int initialize(host_app_t *app)
         return 0;
     }
 
-    (void)wavex_radio_channel_add(&app->radio, "Canal 1", 433500000U, 12500U);
-    (void)wavex_radio_channel_add(&app->radio, "Canal 2", 446006250U, 12500U);
-    (void)wavex_radio_channel_add(&app->radio, "Canal 3", 446093750U, 12500U);
-    (void)wavex_radio_channel_select(&app->radio, 0U);
-
+    load_config_into_app(app);
     menu_items = wavex_menu_default_items(&menu_count);
     wavex_menu_init(&app->menu, menu_items, menu_count);
     app->menu_open = 0;
     app->scan_simulated = 0;
-    app->brightness = 7U;
-    app->dark_theme = 0;
     return 1;
 }
 
@@ -420,6 +461,12 @@ int main(void)
         print_radio(&app);
     }
 
+    if (save_app_config(&app)) {
+        printf("Configuration sauvegardee dans %s.\\n", RT880_CONFIG_PATH);
+    } else {
+        fprintf(stderr, "Impossible de sauvegarder %s.\\n", RT880_CONFIG_PATH);
+        return 1;
+    }
     puts("WaveX RT-880 host harness closed.");
     return 0;
 }
