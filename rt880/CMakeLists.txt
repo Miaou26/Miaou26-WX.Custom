@@ -18,3 +18,19 @@ foreach(test_name IN ITEMS app menu vfo channels radio config diagnostics hal st
     target_link_libraries(wavex_rt880_${test_name}_tests PRIVATE wavex_rt880_core)
     add_test(NAME wavex_rt880_${test_name}_tests COMMAND wavex_rt880_${test_name}_tests)
 endforeach()
+
+# Compile config.c separately with test-only filesystem fault injection.
+# The production core above remains linked to the unmodified libc operations.
+add_executable(wavex_rt880_config_fault_tests
+    tests/test_config_faults.c
+    src/config.c src/channels.c src/hal.c src/storage.c)
+target_include_directories(wavex_rt880_config_fault_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(wavex_rt880_config_fault_tests PRIVATE
+    WAVEX_CONFIG_TESTING)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(wavex_rt880_config_fault_tests PRIVATE
+        -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME wavex_rt880_config_fault_tests
+    COMMAND wavex_rt880_config_fault_tests)

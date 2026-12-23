@@ -7,6 +7,30 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef WAVEX_CONFIG_TESTING
+#include "wavex/config_test.h"
+
+static wavex_config_file_ops_t config_test_file_ops = {
+    remove,
+    rename
+};
+
+void wavex_config_test_set_file_ops(const wavex_config_file_ops_t *ops)
+{
+    config_test_file_ops.remove_fn = ops != NULL && ops->remove_fn != NULL
+                                        ? ops->remove_fn : remove;
+    config_test_file_ops.rename_fn = ops != NULL && ops->rename_fn != NULL
+                                         ? ops->rename_fn : rename;
+}
+
+#define config_remove(path) config_test_file_ops.remove_fn(path)
+#define config_rename(old_path, new_path) \
+    config_test_file_ops.rename_fn((old_path), (new_path))
+#else
+#define config_remove(path) remove(path)
+#define config_rename(old_path, new_path) rename((old_path), (new_path))
+#endif
+
 static bool valid_config(const wavex_config_t *config)
 {
     size_t i;
@@ -117,7 +141,7 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     }
     if (fclose(file) != 0) ok = false;
     if (!ok || !config_load_file(temporary, &verified)) {
-        (void)remove(temporary);
+        (void)config_remove(temporary);
         return false;
     }
 
@@ -127,11 +151,11 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     if (check != NULL) {
         primary_exists = true;
         if (fclose(check) != 0) {
-            (void)remove(temporary);
+            (void)config_remove(temporary);
             return false;
         }
     } else if (errno != ENOENT) {
-        (void)remove(temporary);
+        (void)config_remove(temporary);
         return false;
     }
 
@@ -140,11 +164,11 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     if (check != NULL) {
         backup_exists = true;
         if (fclose(check) != 0) {
-            (void)remove(temporary);
+            (void)config_remove(temporary);
             return false;
         }
     } else if (errno != ENOENT) {
-        (void)remove(temporary);
+        (void)config_remove(temporary);
         return false;
     }
 
@@ -154,31 +178,31 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
      * are retained: .bak (previous primary) and .bak.prev (older .bak).
      */
     if (primary_exists && backup_exists) {
-        if (remove(previous) != 0 && errno != ENOENT) {
-            (void)remove(temporary);
+        if (config_remove(previous) != 0 && errno != ENOENT) {
+            (void)config_remove(temporary);
             return false;
         }
-        if (rename(backup, previous) != 0) {
-            (void)remove(temporary);
+        if (config_rename(backup, previous) != 0) {
+            (void)config_remove(temporary);
             return false;
         }
         backup_rotated = true;
     }
 
     if (primary_exists) {
-        if (rename(path, backup) != 0) {
-            if (backup_rotated) (void)rename(previous, backup);
-            (void)remove(temporary);
+        if (config_rename(path, backup) != 0) {
+            if (backup_rotated) (void)config_rename(previous, backup);
+            (void)config_remove(temporary);
             return false;
         }
         primary_rotated = true;
     }
 
-    if (rename(temporary, path) != 0) {
+    if (config_rename(temporary, path) != 0) {
         /* Restore the old primary whenever installation of the new one fails. */
-        if (primary_rotated) (void)rename(backup, path);
-        if (backup_rotated) (void)rename(previous, backup);
-        (void)remove(temporary);
+        if (primary_rotated) (void)config_rename(backup, path);
+        if (backup_rotated) (void)config_rename(previous, backup);
+        (void)config_remove(temporary);
         return false;
     }
     return true;
