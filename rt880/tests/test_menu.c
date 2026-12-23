@@ -62,6 +62,7 @@ int main(void)
     assert(wavex_menu_back(&menu) == true);
     assert(menu.depth == 0U);
 
+    wavex_menu_move(&menu, -1);
     /* Up from the first item wraps to the last root item. */
     wavex_menu_move(&menu, -1);
     current = wavex_menu_current_item(&menu);
