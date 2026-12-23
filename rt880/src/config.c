@@ -164,7 +164,7 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     return true;
 }
 
-bool wavex_config_load(const char *path, wavex_config_t *config)
+static bool config_load_file(const char *path, wavex_config_t *config)
 {
     char line[128];
     char *separator;
@@ -397,4 +397,23 @@ bool wavex_config_load_storage(const wavex_storage_t *storage,
         return false;
     *config = loaded;
     return true;
+}
+
+
+bool wavex_config_load(const char *path, wavex_config_t *config)
+{
+    char backup_path[1024];
+
+    if (path == NULL || config == NULL || path[0] == '\0' ||
+        strlen(path) + sizeof(".bak") > sizeof(backup_path)) {
+        return false;
+    }
+
+    /* Prefer the primary file; use the persistent backup only if it is invalid. */
+    if (config_load_file(path, config)) {
+        return true;
+    }
+
+    (void)snprintf(backup_path, sizeof(backup_path), "%s.bak", path);
+    return config_load_file(backup_path, config);
 }
