@@ -121,6 +121,13 @@ int main(void)
         assert(loaded.brightness == unchanged.brightness);
     }
 
+    /* The older generation is used when both newer copies are invalid. */
+    write_text(path, "invalid primary config\n");
+    write_text(backup_path, "invalid backup config\n");
+    wavex_config_defaults(&loaded);
+    assert(wavex_config_load(path, &loaded));
+    assert(loaded.brightness == 9U);
+
     /* A valid persistent backup recovers a missing or invalid primary file. */
     assert(wavex_config_save(backup_path, &config));
     write_text(path, "invalid primary config\n");
@@ -135,8 +142,9 @@ int main(void)
     assert(wavex_config_load(path, &loaded));
     assert(loaded.brightness == 6U);
 
-    /* If neither copy validates, the caller's configuration stays untouched. */
+    /* If no generation validates, the caller's configuration stays untouched. */
     write_text(path, "invalid primary config\n");
+    write_text("wavex_config_test.cfg.bak.prev", "invalid previous backup\n");
     unchanged = loaded;
     unchanged.brightness = 4U;
     loaded = unchanged;
