@@ -246,20 +246,6 @@ bool wavex_config_load(const char *path, wavex_config_t *config)
 
 #define WAVEX_CONFIG_STORAGE_KEY "rt880.config.v1"
 
-static bool append_text(char *buffer, size_t capacity, size_t *used,
-                        const char *format, unsigned int a,
-                        unsigned int b, unsigned int c, const char *name)
-{
-    int written;
-    if (*used >= capacity) return false;
-    written = name != NULL
-        ? snprintf(buffer + *used, capacity - *used, format, name, a, b)
-        : snprintf(buffer + *used, capacity - *used, format, a, b, c);
-    if (written < 0 || (size_t)written >= capacity - *used) return false;
-    *used += (size_t)written;
-    return true;
-}
-
 bool wavex_config_save_storage(const wavex_storage_t *storage,
                                const wavex_config_t *config)
 {
