@@ -44,6 +44,7 @@ bool wavex_radio_channel_add(wavex_radio_t *radio, const char *name,
 bool wavex_radio_channel_update(wavex_radio_t *radio, size_t index,
                                 const char *name, uint32_t frequency_hz,
                                 uint32_t step_hz);
+bool wavex_radio_channel_delete(wavex_radio_t *radio, size_t index);
 bool wavex_radio_channel_select(wavex_radio_t *radio, size_t index);
 bool wavex_radio_channel_next(wavex_radio_t *radio);
 bool wavex_radio_channel_previous(wavex_radio_t *radio);
