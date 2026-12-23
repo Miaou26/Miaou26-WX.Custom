@@ -22,6 +22,8 @@ Requires CMake 3.16+ and a C11 compiler (for example GCC or Clang):
 cmake -S rt880 -B build/rt880-host
 cmake --build build/rt880-host
 ctest --test-dir build/rt880-host --output-on-failure
+
+GitHub Actions runs the RT-880 CMake build and CTest suite with both GCC and Clang on pushes and pull requests.
 ./build/rt880-host/wavex_rt880_host
 ```
 
