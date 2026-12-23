@@ -78,89 +78,108 @@ static bool parse_number(const char *text, unsigned long maximum,
     return true;
 }
 
+static bool config_load_file(const char *path, wavex_config_t *config);
+
 bool wavex_config_save(const char *path, const wavex_config_t *config)
 {
     char temporary[1024];
     char backup[1024];
+    char previous[1024];
     FILE *file;
-    FILE *backup_check;
+    FILE *check;
     size_t i;
     bool ok = true;
+    bool primary_exists = false;
+    bool backup_exists = false;
+    bool backup_rotated = false;
+    bool primary_rotated = false;
 
     if (path == NULL || path[0] == '\0' || !valid_config(config) ||
-        strlen(path) + 9U >= sizeof(temporary)) {
+        strlen(path) + sizeof(".bak.prev.tmp") >= sizeof(temporary)) {
         return false;
     }
     (void)snprintf(temporary, sizeof(temporary), "%s.tmp", path);
-    /*
-     * Keep any existing .bak intact. This temporary rollback name is only
-     * used while emulating replacement on C libraries where rename()
-     * cannot replace an existing destination.
-     */
-    (void)snprintf(backup, sizeof(backup), "%s.bak.tmp", path);
-    file = fopen(temporary, "w");
-    if (file == NULL) {
-        return false;
-    }
+    (void)snprintf(backup, sizeof(backup), "%s.bak", path);
+    (void)snprintf(previous, sizeof(previous), "%s.bak.prev", path);
 
+    file = fopen(temporary, "w");
+    if (file == NULL) return false;
     if (fprintf(file, "WAVEX_RT880_CONFIG %u\nbrightness=%u\ntheme=%u\nselected=%u\n",
                 WAVEX_CONFIG_VERSION, config->brightness,
                 config->dark_theme ? 1U : 0U,
-                (unsigned int)config->channels.selected_index) < 0) {
-        ok = false;
-    }
+                (unsigned int)config->channels.selected_index) < 0) ok = false;
     for (i = 0U; ok && i < config->channels.count; ++i) {
         const wavex_channel_t *channel = &config->channels.items[i];
         if (fprintf(file, "channel=%s|%u|%u\n", channel->name,
                     (unsigned int)channel->frequency_hz,
-                    (unsigned int)channel->step_hz) < 0) {
-            ok = false;
-        }
+                    (unsigned int)channel->step_hz) < 0) ok = false;
     }
-    if (fclose(file) != 0) {
-        ok = false;
-    }
+    if (fclose(file) != 0) ok = false;
     if (!ok) {
         (void)remove(temporary);
         return false;
     }
-    if (rename(temporary, path) == 0) {
-        return true;
+
+    /* Probe both destinations; only ENOENT is treated as absence. */
+    errno = 0;
+    check = fopen(path, "r");
+    if (check != NULL) {
+        primary_exists = true;
+        if (fclose(check) != 0) {
+            (void)remove(temporary);
+            return false;
+        }
+    } else if (errno != ENOENT) {
+        (void)remove(temporary);
+        return false;
+    }
+
+    errno = 0;
+    check = fopen(backup, "r");
+    if (check != NULL) {
+        backup_exists = true;
+        if (fclose(check) != 0) {
+            (void)remove(temporary);
+            return false;
+        }
+    } else if (errno != ENOENT) {
+        (void)remove(temporary);
+        return false;
     }
 
     /*
-     * Some C libraries do not replace an existing destination with rename().
-     * Move the old file aside first, then restore it if installing the new
-     * file fails. Never delete the persistent .bak file as part of this path.
+     * Rotate the older backup first. The current primary remains untouched
+     * until its replacement backup can be installed. At most two generations
+     * are retained: .bak (previous primary) and .bak.prev (older .bak).
      */
-    errno = 0;
-    backup_check = fopen(backup, "r");
-    if (backup_check != NULL) {
-        (void)fclose(backup_check);
-        (void)remove(temporary);
-        return false;
+    if (primary_exists && backup_exists) {
+        if (remove(previous) != 0 && errno != ENOENT) {
+            (void)remove(temporary);
+            return false;
+        }
+        if (rename(backup, previous) != 0) {
+            (void)remove(temporary);
+            return false;
+        }
+        backup_rotated = true;
     }
-    /*
-     * A failed fopen() is not proof that the name is unused: it may be an
-     * access or I/O error. Only proceed when the implementation explicitly
-     * reports that the backup path does not exist. If errno is unavailable
-     * or ambiguous, fail closed and preserve both existing files.
-     */
-    if (errno != ENOENT) {
-        (void)remove(temporary);
-        return false;
+
+    if (primary_exists) {
+        if (rename(path, backup) != 0) {
+            if (backup_rotated) (void)rename(previous, backup);
+            (void)remove(temporary);
+            return false;
+        }
+        primary_rotated = true;
     }
-    if (rename(path, backup) != 0) {
-        (void)remove(temporary);
-        return false;
-    }
+
     if (rename(temporary, path) != 0) {
-        /* If restoration also fails, leave the rollback file available. */
-        (void)rename(backup, path);
+        /* Restore the old primary whenever installation of the new one fails. */
+        if (primary_rotated) (void)rename(backup, path);
+        if (backup_rotated) (void)rename(previous, backup);
         (void)remove(temporary);
         return false;
     }
-    (void)remove(backup);
     return true;
 }
 
