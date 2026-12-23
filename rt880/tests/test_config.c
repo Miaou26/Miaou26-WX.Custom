@@ -46,17 +46,41 @@ int main(void)
     assert(loaded.channels.items[1].frequency_hz == 433500000U);
     assert(loaded.channels.items[2].frequency_hz == 145500000U);
 
-    /* A pre-existing persistent backup must survive a successful save. */
+    /*
+     * A successful save rotates the previous backup to .bak.prev and the
+     * previous primary to .bak, without discarding either generation.
+     */
     write_text(backup_path, "keep-backup");
     config.brightness = 8U;
     assert(wavex_config_save(path, &config));
     backup_file = fopen(backup_path, "r");
     assert(backup_file != NULL);
     assert(fgets(backup_text, sizeof(backup_text), backup_file) != NULL);
-    assert(strcmp(backup_text, "keep-backup") == 0);
     assert(fclose(backup_file) == 0);
+    wavex_config_defaults(&loaded);
+    assert(wavex_config_load(backup_path, &loaded));
+    assert(loaded.brightness == 9U);
+    {
+        FILE *previous_file = fopen("wavex_config_test.cfg.bak.prev", "r");
+        assert(previous_file != NULL);
+        assert(fgets(backup_text, sizeof(backup_text), previous_file) != NULL);
+        assert(strcmp(backup_text, "keep-backup") == 0);
+        assert(fclose(previous_file) == 0);
+    }
     assert(wavex_config_load(path, &loaded));
     assert(loaded.brightness == 8U);
+
+    /* A second save advances the ring and retains the former .bak as .prev. */
+    config.brightness = 7U;
+    assert(wavex_config_save(path, &config));
+    wavex_config_defaults(&loaded);
+    assert(wavex_config_load("wavex_config_test.cfg.bak.prev", &loaded));
+    assert(loaded.brightness == 9U);
+    wavex_config_defaults(&loaded);
+    assert(wavex_config_load(backup_path, &loaded));
+    assert(loaded.brightness == 8U);
+    assert(wavex_config_load(path, &loaded));
+    assert(loaded.brightness == 7U);
 
     unchanged = loaded;
     write_text(bad_path, "WAVEX_RT880_CONFIG 99\nbrightness=7\ntheme=0\nselected=0\n");
@@ -130,6 +154,8 @@ int main(void)
     (void)remove(path);
     (void)remove(bad_path);
     (void)remove(backup_path);
+    (void)remove("wavex_config_test.cfg.bak.prev");
+    (void)remove("wavex_config_test.cfg.bak.bak");
     puts("RT-880 config persistence tests: OK");
     return 0;
 }
