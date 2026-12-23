@@ -462,9 +462,9 @@ int main(void)
     }
 
     if (save_app_config(&app)) {
-        printf("Configuration sauvegardee dans %s.\\n", RT880_CONFIG_PATH);
+        printf("Configuration sauvegardee dans %s.\n", RT880_CONFIG_PATH);
     } else {
-        fprintf(stderr, "Impossible de sauvegarder %s.\\n", RT880_CONFIG_PATH);
+        fprintf(stderr, "Impossible de sauvegarder %s.\n", RT880_CONFIG_PATH);
         return 1;
     }
     puts("WaveX RT-880 host harness closed.");
