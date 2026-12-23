@@ -176,14 +176,13 @@ bool wavex_config_load(const char *path, wavex_config_t *config)
     while (fgets(line, sizeof(line), file) != NULL) {
         size_t length = strlen(line);
         ++line_number;
+        /* Every serialized record is newline-terminated. Reject partial
+         * final records as well as lines that do not fit in the input buffer. */
         if (length == 0U || line[length - 1U] != '\n') {
-            if (!feof(file)) {
-                (void)fclose(file);
-                return false;
-            }
-        } else {
-            line[--length] = '\0';
+            (void)fclose(file);
+            return false;
         }
+        line[--length] = '\0';
         if (length > 0U && line[length - 1U] == '\r') {
             line[--length] = '\0';
         }
