@@ -25,9 +25,10 @@ void wavex_diagnostics_record(wavex_diagnostics_t *diagnostics,
 {
     wavex_log_entry_t *entry;
 
-    if (diagnostics == 0 || level < WAVEX_LOG_INFO ||
-        level > WAVEX_LOG_ERROR || code < WAVEX_EVENT_STARTUP ||
-        code > WAVEX_EVENT_DISPLAY_CHANGED) {
+    if (diagnostics == 0 || (int)level < (int)WAVEX_LOG_INFO ||
+        (int)level > (int)WAVEX_LOG_ERROR ||
+        (int)code < (int)WAVEX_EVENT_STARTUP ||
+        (int)code > (int)WAVEX_EVENT_DISPLAY_CHANGED) {
         return;
     }
 
