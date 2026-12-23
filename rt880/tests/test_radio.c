@@ -59,6 +59,17 @@ int main(void)
     assert(wavex_radio_get_view(&radio, &view));
     assert(view.frequency_hz == 446025000U);
 
+    assert(wavex_radio_channel_delete(&radio, 1U));
+    assert(wavex_radio_get_view(&radio, &view));
+    assert(view.channel_count == 1U);
+    assert(view.selected_channel == 0U);
+    assert(view.frequency_hz == 433500000U);
+    assert(!wavex_radio_channel_delete(&radio, 1U));
+    assert(wavex_radio_channel_delete(&radio, 0U));
+    assert(wavex_radio_get_view(&radio, &view));
+    assert(view.channel_count == 0U);
+    assert(!view.has_selected_channel);
+
     puts("RT-880 radio integration tests: OK");
     return 0;
 }
