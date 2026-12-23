@@ -10,7 +10,8 @@ This directory is an independent starting point for the RT-880 target. It does n
 - Hardware-independent radio state facade connecting VFO tuning, channel selection/editing, and a compact UI view model.
 - A native desktop executable for exercising the UI state machine.
 - Versioned host-side configuration file preserving display preferences and up to 32 channel memories across launches, with strict validation and temporary-file replacement.
-- Host-side unit tests for application state, menu navigation/actions, VFO boundaries, channel memory operations, VFO/channel integration, and configuration persistence/validation.
+- Bounded diagnostic event history (64 records) with sequence numbers, severity, event identifiers, and numeric context; old entries are overwritten when the ring buffer fills.
+- Host-side unit tests for application state, menu navigation/actions, VFO boundaries, channel memory operations, VFO/channel integration, configuration persistence/validation, and diagnostic ring-buffer behavior.
 - No MCU assumptions, register access, RF driver, display driver, bootloader code, or firmware image.
 
 The host program is a development harness only. It is not firmware and cannot be flashed to a radio.
@@ -32,9 +33,10 @@ On Windows, run the generated `wavex_rt880_host.exe` from the build directory.
 
 - In VFO: `u` / `d` tune up/down; `c` opens channel view; `m` opens the menu.
 - In channel view: `n` / `p` select the next/previous memory; `v` returns to VFO.
-- `e` opens the memory manager from either screen; `q` exits.
+- `e` opens the memory manager from either screen; `l` displays the diagnostic event history; `q` exits.
 - `m` opens the hierarchical menu. Under Radio: `VFO`, `Channels`, `Manage memories`, and `Scan`. Under Display: `Brightness` (1–10) and `Theme` (toggles light/dark). Selecting a menu action closes the menu automatically.
 - Brightness and theme are currently host-side software settings only; they do not control a physical display.
+- The diagnostic history records startup/configuration outcomes, VFO tuning, memory add/edit/delete/select operations, menu actions, scan toggles, and display changes. It is an in-memory ring buffer and is cleared on each launch; it is intended for interactive debugging, not persistent audit storage. Values identify the affected index, direction, action or setting, not a timestamp.
 - On startup, the host harness loads `wavex_rt880.cfg` from its current working directory. If no valid file exists, it starts with three demonstration memories and default display preferences. On normal exit (`q` or end of input), it saves the current memories, selected memory, brightness, and theme. The file format is versioned (`WAVEX_RT880_CONFIG 1`); invalid files are rejected as a whole rather than partially applied. This is desktop-file persistence only, not RT-880 flash/EEPROM support.
 - In the memory manager, enter pipe-separated commands:
   - `a|Name|433.500000|12500` adds a memory.
