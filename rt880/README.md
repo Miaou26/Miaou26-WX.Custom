@@ -7,6 +7,7 @@ This directory is an independent starting point for the RT-880 target. It does n
 - Portable C11 application state, VFO, channel memories, menu, and radio view model.
 - Versioned host-side configuration file and bounded in-memory diagnostic history.
 - A versioned Hardware Abstraction Layer (HAL) contract for lifecycle, display presentation, input events, key/value storage, and optional receive-side radio tuning/status.
+- A bounded storage facade over the HAL callbacks, with key validation, 4 KiB value limits, defensive read-length checks, and mock-backed tests.
 - Deterministic host HAL stub and mock-based interface tests.
 - Native desktop executable and host-side unit tests.
 - No MCU assumptions, register access, physical peripheral driver, bootloader code, or firmware image.
@@ -36,7 +37,9 @@ ctest --test-dir build/rt880-host --output-on-failure
 
 ## HAL contract
 
-`wavex_hal_t` carries an ABI version, structure size, capability flags, opaque context, and callbacks. Required callbacks cover start/stop, display, input, and storage. Radio tune/status callbacks are optional and must both be present when `WAVEX_HAL_CAP_RADIO_TUNE` is advertised. The host executable now starts and stops the host HAL, sends each radio view to its display callback, and polls the HAL input callback before falling back to console input. The stub stores the last rendered view in RAM and returns no input events. Its storage callbacks explicitly report unsupported; configuration continues to use the separate desktop file. This is a software integration test, not a physical display or keypad driver.
+`wavex_hal_t` carries an ABI version, structure size, capability flags, opaque context, and callbacks. Required callbacks cover start/stop, display, input, and storage. Radio tune/status callbacks are optional and must both be present when `WAVEX_HAL_CAP_RADIO_TUNE` is advertised. The host executable starts and stops the host HAL, sends each radio view to its display callback, and polls the HAL input callback before falling back to console input. The stub stores the last rendered view in RAM and returns no input events. Its storage callbacks explicitly report unsupported; configuration continues to use the separate desktop file. This is a software integration test, not a physical display or keypad driver.
+
+The storage facade (`wavex/storage.h`) is backend-neutral. It validates logical keys (ASCII letters, digits, dot, underscore and hyphen), limits values to 4096 bytes, clears read lengths on failure, and rejects a backend that reports more bytes than the supplied capacity. Its tests exercise a mock in-memory backend and confirm that the host stub's unsupported storage remains a clean failure. The configuration serializer is not yet migrated to this facade; the desktop file remains authoritative in the host harness.
 
 The HAL intentionally has **no transmit, PTT, RF power, or modulation API**. Radio tuning is only an optional receive-side interface contract; the host stub does not implement it. A future target backend must be written only after the MCU, PCB revision, display controller/bus, radio IC, audio path, keypad wiring, storage, flash layout, and recovery method are confirmed.
 
