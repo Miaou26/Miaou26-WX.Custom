@@ -164,6 +164,7 @@ int main(void)
     (void)remove(backup_path);
     (void)remove("wavex_config_test.cfg.bak.prev");
     (void)remove("wavex_config_test.cfg.bak.bak");
+    (void)remove("wavex_config_test.cfg.bak.bak.prev");
     puts("RT-880 config persistence tests: OK");
     return 0;
 }
