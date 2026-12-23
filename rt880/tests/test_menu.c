@@ -42,6 +42,26 @@ int main(void)
     assert(menu.depth == 0U);
     assert(wavex_menu_back(&menu) == false);
 
+    /* Display submenu exposes brightness and theme actions. */
+    wavex_menu_move(&menu, 1);
+    current = wavex_menu_current_item(&menu);
+    assert(current != NULL);
+    assert(current->label[0] == 'D');
+    assert(wavex_menu_select(&menu) == false);
+    current = wavex_menu_current_item(&menu);
+    assert(current != NULL);
+    assert(current->action == WAVEX_MENU_ACTION_SET_BRIGHTNESS);
+    assert(wavex_menu_select(&menu) == true);
+    assert(wavex_menu_take_action(&menu) == WAVEX_MENU_ACTION_SET_BRIGHTNESS);
+    wavex_menu_move(&menu, 1);
+    current = wavex_menu_current_item(&menu);
+    assert(current != NULL);
+    assert(current->action == WAVEX_MENU_ACTION_SET_THEME);
+    assert(wavex_menu_select(&menu) == true);
+    assert(wavex_menu_take_action(&menu) == WAVEX_MENU_ACTION_SET_THEME);
+    assert(wavex_menu_back(&menu) == true);
+    assert(menu.depth == 0U);
+
     /* Up from the first item wraps to the last root item. */
     wavex_menu_move(&menu, -1);
     current = wavex_menu_current_item(&menu);
