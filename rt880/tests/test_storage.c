@@ -111,13 +111,15 @@ int main(void)
     config.brightness = 9U;
     config.dark_theme = true;
     assert(wavex_channels_add(&config.channels, "Relais", 446006250U, 12500U));
+    assert(wavex_channels_add(&config.channels, "VHF local", 145500000U, 12500U));
     assert(wavex_channels_select(&config.channels, 0U));
     assert(wavex_config_save_storage(&storage, &config));
     wavex_config_defaults(&loaded);
     assert(wavex_config_load_storage(&storage, &loaded));
     assert(loaded.brightness == 9U && loaded.dark_theme);
-    assert(loaded.channels.count == 1U);
+    assert(loaded.channels.count == 2U);
     assert(strcmp(loaded.channels.items[0].name, "Relais") == 0);
+    assert(loaded.channels.items[1].frequency_hz == 145500000U);
     memory.corrupt_length = true;
     length = 99U;
     assert(!wavex_storage_read(&storage, "rt880.config.v1", oversized,
