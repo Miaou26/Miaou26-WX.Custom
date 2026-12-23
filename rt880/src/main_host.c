@@ -52,6 +52,8 @@ static void print_radio(const host_app_t *app)
     }
 
     printf("Scan   : %s\n", app->scan_simulated ? "simulation active" : "arrêté");
+    printf("Ecran  : luminosite %u/10 | theme %s\n", app->brightness,
+           app->dark_theme ? "sombre" : "clair");
     puts("----------------------------------");
     if (app->menu_open) {
         const wavex_menu_item_t *item = wavex_menu_current_item(&app->menu);
@@ -289,7 +291,7 @@ static void apply_menu_action(host_app_t *app, wavex_menu_action_t action)
         break;
     case WAVEX_MENU_ACTION_SET_THEME:
         app->dark_theme = !app->dark_theme;
-        printf("Theme %s active (simulation logicielle).\\n",
+        printf("Theme %s active (simulation logicielle).\n",
                app->dark_theme ? "sombre" : "clair");
         break;
     case WAVEX_MENU_ACTION_SHOW_ABOUT:
