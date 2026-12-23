@@ -36,9 +36,18 @@ int main(void)
 
     assert(wavex_channels_select(&channels, 0U));
     assert(!wavex_channels_select(&channels, 2U));
+    assert(!wavex_channels_delete(&channels, 2U));
     assert(wavex_channels_update(&channels, 0U, "Simplex",
                                  433500000U, 25000U));
     assert(wavex_channels_get(&channels, 0U)->frequency_hz == 433500000U);
+    assert(wavex_channels_delete(&channels, 0U));
+    assert(channels.count == 1U);
+    assert(channels.selected_index == 0U);
+    assert(wavex_channels_current(&channels)->frequency_hz == 145600000U);
+    assert(wavex_channels_delete(&channels, 0U));
+    assert(channels.count == 0U);
+    assert(!wavex_channels_delete(&channels, 0U));
+    assert(wavex_channels_add(&channels, "Keep", 145500000U, 12500U));
     assert(!wavex_channels_update(&channels, 0U, "", 433500000U, 25000U));
     assert(!wavex_channels_update(&channels, 0U, "Bad", 0U, 25000U));
     assert(!wavex_channels_update(&channels, 0U, "Bad", 433500000U, 0U));
