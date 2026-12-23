@@ -60,7 +60,7 @@ int main(void)
     assert(!wavex_config_load(bad_path, &loaded));
     write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7\ntheme=0\nselected=0\nchannel=Broken|399000000|12500\n");
     assert(!wavex_config_load(bad_path, &loaded));
-    write_text(bad_path, "WAVEX_RT880_CONFIG 1\\nbrightness=7\\ntheme=0\\nselected=0\\nchannel=Gap|200000000|12500\\n");
+    write_text(bad_path, "WAVEX_RT880_CONFIG 1\nbrightness=7\ntheme=0\nselected=0\nchannel=Gap|200000000|12500\n");
     assert(!wavex_config_load(bad_path, &loaded));
     assert(!wavex_config_save("missing-directory/config.cfg", &config));
 
