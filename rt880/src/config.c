@@ -83,6 +83,7 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
     char temporary[1024];
     char backup[1024];
     FILE *file;
+    FILE *backup_check;
     size_t i;
     bool ok = true;
 
@@ -132,7 +133,12 @@ bool wavex_config_save(const char *path, const wavex_config_t *config)
      * Move the old file aside first, then restore it if installing the new
      * file fails. Never delete the persistent .bak file as part of this path.
      */
-    (void)remove(backup);
+    backup_check = fopen(backup, "r");
+    if (backup_check != NULL) {
+        (void)fclose(backup_check);
+        (void)remove(temporary);
+        return false;
+    }
     if (rename(path, backup) != 0) {
         (void)remove(temporary);
         return false;
