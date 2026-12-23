@@ -115,9 +115,9 @@ static void print_radio(const host_app_t *app)
                item != NULL ? item->label : "(vide)");
         puts("n/p: naviguer | s: ouvrir/valider | b: retour");
     } else if (view.screen == WAVEX_RADIO_SCREEN_VFO) {
-        puts("u/d: accord +/- | c: canaux | e: gerer memoires | m: menu | q: quitter");
+        puts("u/d: accord +/- | c: canaux | e: gerer memoires | m: menu | l: journal | q: quitter");
     } else {
-        puts("n/p: canal suivant/precedent | e: gerer memoires | v: VFO | m: menu | q: quitter");
+        puts("n/p: canal suivant/precedent | e: gerer memoires | v: VFO | m: menu | l: journal | q: quitter");
     }
     puts("==================================");
 }
@@ -511,13 +511,15 @@ int main(void)
                 wavex_radio_show_screen(&app.radio, WAVEX_RADIO_SCREEN_VFO);
                 break;
             case 'n':
-                if (app.radio.screen == WAVEX_RADIO_SCREEN_CHANNELS) {
-                    (void)wavex_radio_channel_next(&app.radio);
+                if (app.radio.screen == WAVEX_RADIO_SCREEN_CHANNELS &&
+                    wavex_radio_channel_next(&app.radio)) {
+                    wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CHANNEL_SELECTED, (int32_t)(app.radio.channels.selected_index + 1U));
                 }
                 break;
             case 'p':
-                if (app.radio.screen == WAVEX_RADIO_SCREEN_CHANNELS) {
-                    (void)wavex_radio_channel_previous(&app.radio);
+                if (app.radio.screen == WAVEX_RADIO_SCREEN_CHANNELS &&
+                    wavex_radio_channel_previous(&app.radio)) {
+                    wavex_diagnostics_record(&app.diagnostics, WAVEX_LOG_INFO, WAVEX_EVENT_CHANNEL_SELECTED, (int32_t)(app.radio.channels.selected_index + 1U));
                 }
                 break;
             case 'b':
