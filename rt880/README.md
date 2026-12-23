@@ -4,7 +4,7 @@ This directory is an independent starting point for the RT-880 target. It does n
 
 ## Current scope
 
-- Portable C11 application state, VFO, channel memories, menu, and radio view model.
+- Portable C11 radio model (VFO, channel memories, and radio view), menu navigation, and a separately tested standalone navigation-state prototype.
 - Versioned configuration serialization shared by the HAL key/value store and the legacy host-side file, plus bounded in-memory diagnostic history.
 - A versioned Hardware Abstraction Layer (HAL) contract for lifecycle, display presentation, input events, key/value storage, and optional receive-side radio tuning/status.
 - A bounded storage facade over the HAL callbacks, with key validation, 4 KiB value limits, defensive read-length checks, and mock-backed tests.
@@ -14,6 +14,10 @@ This directory is an independent starting point for the RT-880 target. It does n
 - No MCU assumptions, register access, physical peripheral driver, bootloader code, or firmware image.
 
 The host program is a development harness only. It is not firmware and cannot be flashed to a radio. The HAL is an interface contract, not evidence that the RT-880 hardware is identified or supported.
+
+## Application model boundaries
+
+The desktop executable in `src/main_host.c` uses `wavex_radio_t` (from `radio.h`) as its radio/VFO/channel state and `wavex_menu_state_t` (from `menu.h`) for menu navigation. The separate `wavex_app_state_t` API in `app.h` / `app.c` is a small, standalone screen-navigation prototype with its own unit test; it is compiled into the core library but is not wired into the desktop host loop. It is retained as an isolated prototype, not a second authoritative copy of the host state. Its scan flag is only a software request and does not perform RF scanning. Transmission remains unavailable.
 
 ## Build and run
 
